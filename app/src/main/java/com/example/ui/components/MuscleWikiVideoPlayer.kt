@@ -322,7 +322,7 @@ fun MuscleWikiVideoPlayer(
                             verticalArrangement = Arrangement.Center
                         ) {
                             Icon(Icons.Default.FastRewind, contentDescription = "Rewind", tint = Color.White, modifier = Modifier.size(22.dp))
-                            Text("-3s", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text("-3s", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -377,7 +377,7 @@ fun MuscleWikiVideoPlayer(
                             verticalArrangement = Arrangement.Center
                         ) {
                             Icon(Icons.Default.FastForward, contentDescription = "Forward", tint = Color.White, modifier = Modifier.size(22.dp))
-                            Text("+3s", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text("+3s", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -408,7 +408,7 @@ fun MuscleWikiVideoPlayer(
                     style = MaterialTheme.typography.labelSmall,
                     color = Color.White,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 10.sp
+                    fontSize = 12.sp
                 )
             }
         }
@@ -437,7 +437,7 @@ fun MuscleWikiVideoPlayer(
                     text = String.format(Locale.getDefault(), "%02d:%02d", curSec / 60, curSec % 60),
                     style = MaterialTheme.typography.labelSmall,
                     color = Color.White,
-                    fontSize = 11.sp
+                    fontSize = 12.sp
                 )
 
                 Slider(
@@ -462,7 +462,7 @@ fun MuscleWikiVideoPlayer(
                     text = String.format(Locale.getDefault(), "%02d:%02d", totSec / 60, totSec % 60),
                     style = MaterialTheme.typography.labelSmall,
                     color = Color.White.copy(alpha = 0.8f),
-                    fontSize = 11.sp
+                    fontSize = 12.sp
                 )
             }
 
@@ -516,7 +516,7 @@ fun MuscleWikiVideoPlayer(
                         ) {
                             Icon(Icons.Default.Loop, contentDescription = "Auto-Looping", tint = Color.White, modifier = Modifier.size(10.dp))
                             Spacer(modifier = Modifier.width(2.dp))
-                            Text("Auto-Loop", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            Text("Auto-Loop", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -551,7 +551,7 @@ fun MuscleWikiVideoPlayer(
                             Text(
                                 text = "${speed}x",
                                 color = if (isCurrent) MaterialTheme.colorScheme.onPrimary else Color.White,
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )

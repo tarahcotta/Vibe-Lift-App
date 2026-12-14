@@ -271,33 +271,24 @@ fun RestIntervalTimerModalSheetContent(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Hero Digits Display (Big, high-contrast, gym-legible)
-                Text(
-                    text = displayTime,
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = 54.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 2.sp
-                    ),
-                    color = if (isFinished) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.semantics {
-                        liveRegion = LiveRegionMode.Polite
-                        contentDescription = "Rest timer: $m minutes $s seconds remaining"
-                    }
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Linear Progress Bar
-                LinearProgressIndicator(
-                    progress = { progress },
-                    modifier = Modifier
-                        .fillMaxWidth(0.75f)
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(3.dp)),
-                    color = if (isFinished) MaterialTheme.colorScheme.primary else BoneDensityGold,
-                    trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-                )
+                // Hero digits inside the shared rest-timer ring (same visual as the floating bar)
+                val ringState = when {
+                    isFinished -> RestTimerState.Done
+                    isRunning -> RestTimerState.Running
+                    remainingSeconds < targetRestSeconds -> RestTimerState.Paused
+                    else -> RestTimerState.Idle
+                }
+                RestTimerRing(progress = progress, state = ringState, size = 200.dp) {
+                        Text(
+                            text = displayTime,
+                            style = com.example.ui.theme.TelemetryTimerHeroStyle,
+                            color = if (isFinished) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.semantics {
+                                liveRegion = LiveRegionMode.Polite
+                                contentDescription = "Rest timer: $m minutes $s seconds remaining"
+                            }
+                        )
+                }
 
                 Spacer(modifier = Modifier.height(18.dp))
 
@@ -467,7 +458,7 @@ fun RestIntervalTimerModalSheetContent(
                             }
                             .testTag("interval_preset_$seconds"),
                         shape = RoundedCornerShape(12.dp),
-                        color = if (isSelected) MaterialTheme.colorScheme.primary
+                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer
                         else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                         border = BorderStroke(
                             1.dp,
@@ -484,16 +475,16 @@ fun RestIntervalTimerModalSheetContent(
                                 text = timeLabel,
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
                                 else MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = purposeLabel,
                                 style = MaterialTheme.typography.labelSmall,
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
+                                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -755,11 +746,11 @@ fun FloatingRestTimerBar(
                 .padding(horizontal = 16.dp, vertical = 8.dp)
                 .testTag("floating_rest_timer_bar"),
             shape = RoundedCornerShape(20.dp),
-            color = if (isFinished) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+            color = MaterialTheme.colorScheme.surface,
             shadowElevation = 8.dp,
             border = androidx.compose.foundation.BorderStroke(
-                width = 2.dp,
-                color = if (isFinished) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant
             )
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
@@ -770,20 +761,21 @@ fun FloatingRestTimerBar(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (isFinished) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
+                        val miniState = when {
+                            isFinished -> RestTimerState.Done
+                            mode == TimerMode.STOPWATCH -> RestTimerState.Idle
+                            isRunning -> RestTimerState.Running
+                            else -> RestTimerState.Paused
+                        }
+                        val miniProgress = if (totalTargetSeconds > 0) {
+                            ((totalTargetSeconds - secondsRemaining).toFloat() / totalTargetSeconds).coerceIn(0f, 1f)
+                        } else 0f
+                        RestTimerRing(progress = miniProgress, state = miniState, size = 40.dp, strokeWidth = 4.dp) {
                             Icon(
                                 imageVector = if (isFinished) Icons.Default.NotificationsActive else Icons.Default.Timer,
                                 contentDescription = null,
-                                tint = if (isFinished) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.size(20.dp)
+                                tint = if (isFinished) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
                             )
                         }
 
@@ -945,7 +937,7 @@ fun FloatingRestTimerBar(
                                 Text(
                                     text = "${preset}s",
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)

@@ -383,7 +383,7 @@ fun WorkoutCalendarSummaryCard(
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.ExtraBold,
                                         color = MaterialTheme.colorScheme.onPrimary,
-                                        fontSize = 9.sp,
+                                        fontSize = 12.sp,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                     )
                                 }
@@ -446,7 +446,7 @@ fun WorkoutCalendarSummaryCard(
                                                         style = MaterialTheme.typography.labelSmall,
                                                         fontWeight = FontWeight.Bold,
                                                         color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                        fontSize = 10.sp
+                                                        fontSize = 12.sp
                                                     )
                                                 }
                                             }

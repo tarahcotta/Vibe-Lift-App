@@ -257,8 +257,8 @@ fun WeightProgressionVicoChartCard(
                             .weight(1f)
                             .clickable { selectedMetric = metric },
                         shape = RoundedCornerShape(8.dp),
-                        color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                        contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                        contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                     ) {
                         Text(
                             text = metric.label,
@@ -284,7 +284,7 @@ fun WeightProgressionVicoChartCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     availableExercises.forEach { ex ->
-                        FilterChip(
+                        VitalFilterChip(
                             selected = (selectedExercise == ex),
                             onClick = { selectedExercise = ex },
                             label = { Text(ex, fontSize = 12.sp) },
@@ -302,7 +302,7 @@ fun WeightProgressionVicoChartCard(
             ) {
                 listOf("4W", "8W", "12W", "ALL").forEach { rangeLabel ->
                     val isSelected = selectedTimeRange == rangeLabel
-                    FilterChip(
+                    VitalFilterChip(
                         selected = isSelected,
                         onClick = { selectedTimeRange = rangeLabel },
                         label = { Text(rangeLabel, fontSize = 12.sp, fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal) },
@@ -434,7 +434,7 @@ fun WeightProgressionVicoChartCard(
                         text = "Y-Axis: Load (lbs) · X-Axis: Session Sequence",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 11.sp
+                        fontSize = 12.sp
                     )
 
                     Surface(
@@ -447,7 +447,7 @@ fun WeightProgressionVicoChartCard(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         )
                     }
                 }
@@ -529,7 +529,7 @@ fun WeightProgressionVicoChartCard(
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 11.sp
+                                fontSize = 12.sp
                             )
                         }
                     }

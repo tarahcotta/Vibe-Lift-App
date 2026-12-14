@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import com.example.ui.components.VitalFilterChip
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -226,7 +227,7 @@ fun ExerciseLibraryScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             item {
-                FilterChip(
+                VitalFilterChip(
                     selected = showOnlySaved,
                     onClick = { showOnlySaved = !showOnlySaved },
                     label = {
@@ -255,7 +256,7 @@ fun ExerciseLibraryScreen(
             }
             items(HealthFocusCategory.values()) { category ->
                 val isSelected = selectedCategory == category
-                FilterChip(
+                VitalFilterChip(
                     selected = isSelected,
                     onClick = { selectedCategory = category },
                     label = {
@@ -305,7 +306,7 @@ fun ExerciseLibraryScreen(
             ) {
                 items(equipmentOptions) { equip ->
                     val isSelected = selectedEquipment == equip
-                    FilterChip(
+                    VitalFilterChip(
                         selected = isSelected,
                         onClick = { selectedEquipment = equip },
                         label = {

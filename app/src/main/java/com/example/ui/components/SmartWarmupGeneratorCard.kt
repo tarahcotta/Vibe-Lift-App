@@ -197,7 +197,7 @@ fun SmartWarmupDialog(
                             text = "Light ramp-up sets to rehearse the movement before your working sets.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             lineHeight = 15.sp
                         )
                     }
@@ -365,7 +365,7 @@ fun SmartWarmupDialog(
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                                 fontWeight = FontWeight.Bold,
-                                                fontSize = 11.sp,
+                                                fontSize = 12.sp,
                                                 maxLines = 1,
                                                 softWrap = false
                                             )
@@ -378,7 +378,7 @@ fun SmartWarmupDialog(
                                     text = step.purpose,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     lineHeight = 15.sp,
                                     modifier = Modifier.padding(start = 34.dp)
                                 )

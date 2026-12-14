@@ -160,7 +160,7 @@ fun BaselineCalibrationDialog(
                             text = "No 1-Rep Max testing required! Enter any comfortable test set (e.g. 5 smooth reps) to calculate safe starting working weights.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             lineHeight = 15.sp
                         )
                     }
@@ -257,7 +257,7 @@ fun BaselineCalibrationDialog(
                                     text = desc,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 11.sp
+                                    fontSize = 12.sp
                                 )
                             }
                             if (isSelected) {
@@ -332,7 +332,7 @@ fun BaselineCalibrationDialog(
                             text = "Estimated Safe 1RM: ~$estimated1Rm lbs. This starting load provides optimal bone mineral density stimulus without risking technique degradation.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 11.sp
+                            fontSize = 12.sp
                         )
                     }
                 }

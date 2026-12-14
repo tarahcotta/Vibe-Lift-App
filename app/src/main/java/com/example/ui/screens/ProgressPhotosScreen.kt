@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.content.Context
+import com.example.ui.components.VitalFilterChip
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
@@ -228,7 +229,7 @@ fun ProgressPhotosScreen(
             ) {
                 items(PhotoPoseCategory.values()) { cat ->
                     val isSelected = selectedPoseCategory == cat
-                    FilterChip(
+                    VitalFilterChip(
                         selected = isSelected,
                         onClick = { selectedPoseCategory = cat },
                         label = {
@@ -815,7 +816,7 @@ fun ProgressPhotoComparisonView(
                             ) {
                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Nudge Left", modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Left", fontSize = 11.sp)
+                                Text("Left", fontSize = 12.sp)
                             }
 
                             TextButton(
@@ -823,7 +824,7 @@ fun ProgressPhotoComparisonView(
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                 modifier = Modifier.height(34.dp)
                             ) {
-                                Text("Center", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text("Center", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
 
                             OutlinedButton(
@@ -831,7 +832,7 @@ fun ProgressPhotoComparisonView(
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                 modifier = Modifier.height(34.dp)
                             ) {
-                                Text("Right", fontSize = 11.sp)
+                                Text("Right", fontSize = 12.sp)
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Nudge Right", modifier = Modifier.size(14.dp))
                             }
@@ -843,7 +844,7 @@ fun ProgressPhotoComparisonView(
                         text = "Landmarks: Top = Shoulders · Middle = Chest/Thoracic Spine · Lower = Pelvis/Hips · Bottom = Knees",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 10.sp
+                        fontSize = 12.sp
                     )
                 }
             }
@@ -941,7 +942,7 @@ fun ThumbnailPickerItem(
                 text = "$label: ${dateFormat.format(Date(photo.dateTimestamp))}",
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.White,
-                fontSize = 9.sp,
+                fontSize = 12.sp,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
             )
         }
@@ -1218,10 +1219,10 @@ fun AddProgressPhotoDialog(
                 ) {
                     items(PhotoPoseCategory.values().filter { it != PhotoPoseCategory.ALL }) { cat ->
                         val isSelected = selectedPoseCategory == cat
-                        FilterChip(
+                        VitalFilterChip(
                             selected = isSelected,
                             onClick = { selectedPoseCategory = cat },
-                            label = { Text(cat.displayName, fontSize = 11.sp) }
+                            label = { Text(cat.displayName, fontSize = 12.sp) }
                         )
                     }
                 }
@@ -1230,7 +1231,7 @@ fun AddProgressPhotoDialog(
                     text = selectedPoseCategory.coachingDescription,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
-                    fontSize = 11.sp
+                    fontSize = 12.sp
                 )
 
                 // Optional Body Weight

@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import com.example.ui.components.VitalFilterChip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -523,7 +524,7 @@ fun RecentActivitySummaryScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ActivityTimeFilter.values().forEach { filter ->
-                    FilterChip(
+                    VitalFilterChip(
                         selected = (selectedTimeFilter == filter),
                         onClick = { selectedTimeFilter = filter },
                         label = { Text(filter.label, fontSize = 12.sp) },

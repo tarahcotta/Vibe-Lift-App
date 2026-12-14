@@ -1,88 +1,64 @@
 package com.example.ui.theme
 
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-// Portrait & Monolith Style Reference Tokens
-val PortraitInk = Color(0xFF0F172A) // Deep Obsidian Ink
-val NauticalTeal = Color(0xFF0F766E) // Deep Surgical Teal
-val WhiteCanvas = Color(0xFFFFFFFF)
-val SlateWash = Color(0xFFF1F5F9) // Replaces soft baby SkyWash
-val SageWash = Color(0xFFE2E8F0) // Replaces MintWash
-val AmberWash = Color(0xFFFEF3C7) // Replaces PeachWash
-val CharcoalOutline = Color(0xFF1E293B)
-val GraphiteBody = Color(0xFF0F172A)
-val SlateHelper = Color(0xFF475569) // WCAG AAA compliant 5.5:1 on light
-val IronQuiet = Color(0xFF334155)
-val AshDivider = Color(0xFFE2E8F0) // Crisp 1dp hairline rule
-val FogEdge = Color(0xFFCBD5E1)
-val MistHairline = Color(0xFFF1F5F9)
+/**
+ * Design system v1 palette. Mirrors the Figma "Primitives" collection one-to-one.
+ * Screens should not use these directly: use MaterialTheme.colorScheme (see Theme.kt), which
+ * maps the Figma "Theme" collection roles onto Material 3.
+ */
+object VitalPalette {
+    val White = Color(0xFFFFFFFF)
 
-// Clinical Heavy Iron Palette Tokens
-val DeepIronBg = Color(0xFF090C10) // Pitch Carbon
-val SurfaceIron = Color(0xFF11161F) // Machined Anodized Plate
-val SurfaceIronRaised = Color(0xFF18202C)
-val BorderIron = Color(0xFF1F2937) // Milled Carbon Hairline
-val TextCrispWhite = Color(0xFFF8FAFC) // Cold Tungsten White
-val TextMutedSlate = Color(0xFF8B9CB0) // Tempered Titanium (WCAG AA 4.8:1)
-val AthleticAmber = Color(0xFFFF9500) // Forged Gold Stimulus
-val AthleticAmberContainer = Color(0xFF261800)
+    val Slate50 = Color(0xFFF8FAFC)
+    val Slate100 = Color(0xFFF1F5F9)
+    val Slate200 = Color(0xFFE2E8F0)
+    val Slate300 = Color(0xFFCBD5E1)
+    val Slate400 = Color(0xFF8B9CB0)
+    val Slate500 = Color(0xFF64748B)
+    val Slate600 = Color(0xFF475569)
+    val Slate700 = Color(0xFF334155)
+    val Slate800 = Color(0xFF1E293B)
+    val Slate900 = Color(0xFF0F172A)
 
-// Light Color Scheme mapped to High-Contrast Orthopedic Monolith
-val GeoPrimaryLight = Color(0xFF0F172A) // Obsidian Carbon
-val GeoOnPrimaryLight = WhiteCanvas
-val GeoPrimaryContainerLight = Color(0xFFF1F5F9)
-val GeoOnPrimaryContainerLight = Color(0xFF0F172A)
+    val Carbon750 = Color(0xFF222C3A)
+    val Carbon800 = Color(0xFF1F2937)
+    val Carbon850 = Color(0xFF18202C)
+    val Carbon900 = Color(0xFF11161F)
+    val Carbon950 = Color(0xFF090C10)
 
-val GeoSecondaryLight = Color(0xFF0F766E) // Precision Orthopedic Teal
-val GeoOnSecondaryLight = WhiteCanvas
-val GeoSecondaryContainerLight = Color(0xFFCCFBF1)
-val GeoOnSecondaryContainerLight = Color(0xFF115E59)
+    val Teal100 = Color(0xFFCCFBF1)
+    val Teal200 = Color(0xFF99F6E4)
+    val Teal400 = Color(0xFF2DD4BF)
+    val Teal700 = Color(0xFF0F766E)
+    val Teal800 = Color(0xFF115E59)
+    val Teal900 = Color(0xFF134E4A)
+    val Teal950 = Color(0xFF042F2E)
 
-val GeoTertiaryLight = Color(0xFFD97706) // Heavy Iron Amber
-val GeoOnTertiaryLight = WhiteCanvas
-val GeoTertiaryContainerLight = Color(0xFFFEF3C7)
-val GeoOnTertiaryContainerLight = Color(0xFF78350F)
+    val Amber100 = Color(0xFFFEF3C7)
+    val Amber200 = Color(0xFFFFE0B2)
+    val Amber400 = Color(0xFFFBBF24)
+    val Amber500 = Color(0xFFFF9500)
+    val Amber600 = Color(0xFFD97706)
+    val Amber900 = Color(0xFF78350F)
+    val Amber950 = Color(0xFF2E1900)
+    val Amber990 = Color(0xFF1A0E00)
 
-val GeoBackgroundLight = Color(0xFFF8FAFC) // Crisp Architectural Light Gray
-val GeoOnBackgroundLight = Color(0xFF0F172A)
-val GeoSurfaceLight = WhiteCanvas
-val GeoOnSurfaceLight = Color(0xFF0F172A)
-val GeoSurfaceVariantLight = Color(0xFFF1F5F9)
-val GeoOnSurfaceVariantLight = Color(0xFF475569)
-val GeoOutlineLight = Color(0xFFCBD5E1)
+    val Red100 = Color(0xFFFFDAD6)
+    val Red400 = Color(0xFFFF5449)
+    val Red700 = Color(0xFFBA1A1A)
+    val Red900 = Color(0xFF93000A)
+    val Red990 = Color(0xFF410002)
 
-// Dark Palette - Machined Telemetry Monolith Tokens
-val GeoPrimaryDark = Color(0xFFFF9500) // Forged Amber-Gold Stimulus
-val GeoOnPrimaryDark = Color(0xFF1A0E00)
-val GeoPrimaryContainerDark = Color(0xFF2E1900)
-val GeoOnPrimaryContainerDark = Color(0xFFFFE0B2)
+    val Green100 = Color(0xFFD1FAE5)
+    val Green400 = Color(0xFF34D399)
+    val Green500 = Color(0xFF10B981)
+    val Green700 = Color(0xFF047857)
+    val Green900 = Color(0xFF064E3B)
+}
 
-val GeoSecondaryDark = Color(0xFF2DD4BF) // Clinical Teal Telemetry
-val GeoOnSecondaryDark = Color(0xFF042F2E)
-val GeoSecondaryContainerDark = Color(0xFF134E4A)
-val GeoOnSecondaryContainerDark = Color(0xFF99F6E4)
-
-val GeoTertiaryDark = Color(0xFFFBBF24)
-val GeoOnTertiaryDark = Color(0xFF261800)
-val GeoTertiaryContainerDark = Color(0xFF3B2807)
-val GeoOnTertiaryContainerDark = Color(0xFFFFE6B3)
-
-val GeoBackgroundDark = Color(0xFF090C10) // Deep Carbon Void
-val GeoOnBackgroundDark = Color(0xFFF8FAFC) // Cold Tungsten White
-val GeoSurfaceDark = Color(0xFF11161F) // Anodized Metal Slab
-val GeoOnSurfaceDark = Color(0xFFF8FAFC)
-val GeoSurfaceVariantDark = Color(0xFF18202B) // Elevated Instrument Surface
-val GeoOnSurfaceVariantDark = Color(0xFF8B9CB0) // Tempered Titanium Muted
-val CarbonBorderDark = Color(0xFF222C3A) // 1dp milled carbon divider
-
-// Functional Goal Accent Colors
-val BoneDensityGold = Color(0xFFFF9500)
-val PostureTeal = Color(0xFF0F766E)
-val JointSafetyCoral = Color(0xFFFF3B30)
-val BalanceIndigo = Color(0xFF0F172A)
-val EmeraldTertiaryLight = Color(0xFF10B981)
-
-
-
-
+// Accent names still used by charts and celebration effects. Amber is the "win" colour:
+// personal records and the running rest timer only, never ordinary actions.
+val BoneDensityGold = VitalPalette.Amber500
+val PostureTeal = VitalPalette.Teal700
+val EmeraldTertiaryLight = VitalPalette.Green500

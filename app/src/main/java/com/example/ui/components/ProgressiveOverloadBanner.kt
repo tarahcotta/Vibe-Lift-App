@@ -363,7 +363,7 @@ fun ProgressiveOverloadHighlightCard(
                                                 text = "+5 LBS DOSAGE",
                                                 style = com.example.ui.theme.TelemetryBadgeStyle,
                                                 color = MaterialTheme.colorScheme.onPrimary,
-                                                fontSize = 9.sp,
+                                                fontSize = 12.sp,
                                                 maxLines = 1,
                                                 softWrap = false,
                                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -378,7 +378,7 @@ fun ProgressiveOverloadHighlightCard(
                                     text = info.reasoning,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -391,7 +391,7 @@ fun ProgressiveOverloadHighlightCard(
                                     text = "BASELINE PR",
                                     style = com.example.ui.theme.TelemetryBadgeStyle,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    fontSize = 9.sp
+                                    fontSize = 12.sp
                                 )
                                 Text(
                                     text = "${info.currentPrLbs.toInt()} LBS",
@@ -405,7 +405,7 @@ fun ProgressiveOverloadHighlightCard(
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary,
-                                        fontSize = 10.sp
+                                        fontSize = 12.sp
                                     )
                                 }
                             }

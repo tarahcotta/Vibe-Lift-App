@@ -282,7 +282,7 @@ fun QuickPlateCalculatorDialog(
                     )
                     bars.forEach { (weight, label) ->
                         val isSelected = barWeight == weight
-                        FilterChip(
+                        VitalFilterChip(
                             selected = isSelected,
                             onClick = { barWeight = weight },
                             label = { Text(label, style = MaterialTheme.typography.labelSmall) },
