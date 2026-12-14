@@ -16,7 +16,6 @@ import com.example.ui.VitalViewModel
 import com.example.ui.theme.VitalStrengthTheme
 import com.google.firebase.Firebase
 import com.google.firebase.appcheck.appCheck
-import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 import com.google.firebase.initialize
 
 class MainActivity : ComponentActivity() {
@@ -27,9 +26,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         Firebase.initialize(this)
-        Firebase.appCheck.installAppCheckProviderFactory(
-            PlayIntegrityAppCheckProviderFactory.getInstance()
-        )
+        // Play Integrity in release; the debug provider in debug builds (see src/debug and src/release)
+        Firebase.appCheck.installAppCheckProviderFactory(AppCheckProvider.factory())
         com.example.data.musclewiki.MuscleWikiRepository.initialize(applicationContext)
         setContent {
             val themeMode by viewModel.themeMode.collectAsState()
