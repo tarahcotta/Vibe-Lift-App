@@ -43,18 +43,13 @@ fun OnboardingScreen(
 
     // Wizard State variables
     var selectedGoals by remember {
-        mutableStateOf(
-            setOf(
-                "Bone Density & Strength",
-                "Joint Health & Mobility",
-                "Posture & Core Stability"
-            )
-        )
+        // Nothing is pre-selected: every answer must come from the user.
+        mutableStateOf(emptySet<String>())
     }
 
-    var experienceLevel by remember { mutableStateOf("Intermediate") }
-    var selectedAgeGroup by remember { mutableStateOf("51-65") }
-    var mappedAge by remember { mutableIntStateOf(58) }
+    var experienceLevel by remember { mutableStateOf("") }
+    var selectedAgeGroup by remember { mutableStateOf("") }
+    var mappedAge by remember { mutableIntStateOf(0) }
 
     val availableGoals = remember {
         listOf(
@@ -149,8 +144,9 @@ fun OnboardingScreen(
                             .padding(bottom = 16.dp)
                             .testTag("onboarding_page_indicator")
                     ) {
-                        repeat(5) { pageIndex ->
-                            val isSelected = pagerState.currentPage == pageIndex
+                        // Dots only count the 3 questions, matching the "STEP X OF 3" chips.
+                        if (pagerState.currentPage in 1..3) repeat(3) { stepIndex ->
+                            val isSelected = pagerState.currentPage - 1 == stepIndex
                             Box(
                                 modifier = Modifier
                                     .padding(horizontal = 4.dp)
@@ -211,6 +207,12 @@ fun OnboardingScreen(
                                     onCompleteOnboarding()
                                 }
                             },
+                            enabled = when (pagerState.currentPage) {
+                                1 -> selectedGoals.isNotEmpty()
+                                2 -> experienceLevel.isNotBlank()
+                                3 -> selectedAgeGroup.isNotBlank()
+                                else -> true
+                            },
                             modifier = Modifier
                                 .weight(if (pagerState.currentPage > 0) 1.5f else 1f)
                                 .height(52.dp)
@@ -223,17 +225,19 @@ fun OnboardingScreen(
                         ) {
                             Text(
                                 text = when (pagerState.currentPage) {
-                                    4 -> "Start My Strength Journey"
-                                    0 -> "Let's Get Started"
-                                    else -> "Next Step"
+                                    4 -> "Build my plan"
+                                    0 -> "Get started"
+                                    else -> "Next"
                                 },
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp
+                                fontSize = 15.sp,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Icon(
                                 imageVector = if (pagerState.currentPage == 4) Icons.Default.CheckCircle else Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = "Icon"
+                                contentDescription = null
                             )
                         }
                     }
@@ -244,6 +248,8 @@ fun OnboardingScreen(
     ) { innerPadding ->
         HorizontalPager(
             state = pagerState,
+            // Swiping could skip a required question; move only with Next/Back
+            userScrollEnabled = false,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
@@ -251,11 +257,12 @@ fun OnboardingScreen(
             when (pageIndex) {
                 0 -> OnboardingWelcomePage(
                     onExploreInstantly = {
+                        // Skipping setup: start with the most conservative plan and
+                        // record no answers the user didn't give.
                         viewModel.saveUserProfile(
                             UserProfileEntity(
-                                age = mappedAge,
-                                strengthLevel = experienceLevel,
-                                fitnessGoals = selectedGoals.joinToString(", ")
+                                strengthLevel = "Beginner",
+                                fitnessGoals = ""
                             )
                         )
                         onCompleteOnboarding()
@@ -266,7 +273,7 @@ fun OnboardingScreen(
                     selectedGoals = selectedGoals,
                     onToggleGoal = { goal ->
                         selectedGoals = if (selectedGoals.contains(goal)) {
-                            if (selectedGoals.size > 1) selectedGoals - goal else selectedGoals
+                            selectedGoals - goal
                         } else {
                             selectedGoals + goal
                         }
@@ -398,13 +405,13 @@ private fun OnboardingWelcomePage(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     StatPill(
-                        value = "+1.5%",
-                        label = "Annual Bone Mass Gain",
+                        value = "2–3×",
+                        label = "Strength sessions a week",
                         modifier = Modifier.weight(1f)
                     )
                     StatPill(
-                        value = "3x",
-                        label = "Lower Fracture Risk",
+                        value = "Joint-aware",
+                        label = "Exercises adapt to your joints",
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -633,23 +640,6 @@ private fun OnboardingExperiencePage(
                                     fontWeight = FontWeight.Bold,
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                                 )
-                                if (title == "Intermediate") {
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Surface(
-                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-                                        shape = RoundedCornerShape(6.dp)
-                                    ) {
-                                        Text(
-                                            text = "Recommended",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            maxLines = 1,
-                                            softWrap = false,
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                        )
-                                    }
-                                }
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
@@ -866,7 +856,7 @@ private fun OnboardingSummaryPage(
             ) {
                 SummaryRow(
                     label = "Age Group",
-                    value = "$ageGroup Years (Target Age: $age)",
+                    value = "$ageGroup years",
                     icon = Icons.Default.Person
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))

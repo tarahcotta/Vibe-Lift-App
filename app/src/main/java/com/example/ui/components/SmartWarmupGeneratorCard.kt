@@ -52,16 +52,22 @@ fun SmartWarmupDialog(
     onDismiss: () -> Unit,
     onApplyWarmupSets: (List<WarmupSetStep>) -> Unit = {}
 ) {
-    var targetWeightInput by remember { mutableStateOf(if (workingWeightLbs > 0f) workingWeightLbs.toInt().toString() else "135") }
-    val parsedWeight = targetWeightInput.toFloatOrNull() ?: 135f
+    // Start from the user's own working weight; never assume a barbell (45 lb) or a default load
+    var targetWeightInput by remember { mutableStateOf(if (workingWeightLbs > 0f) workingWeightLbs.toInt().toString() else "0") }
+    val parsedWeight = (targetWeightInput.toFloatOrNull() ?: 0f).coerceAtLeast(0f)
+
+    // Round heavy loads to 5 lb (plate jumps); light loads (dumbbells) to 1 lb so steps stay below working weight
+    fun warmupLoad(fraction: Float): Float {
+        val raw = parsedWeight * fraction
+        return if (parsedWeight >= 50f) ((raw / 5f).roundToInt() * 5f).coerceAtMost(parsedWeight) else raw.roundToInt().toFloat()
+    }
 
     val warmupSteps = remember(parsedWeight) {
-        val safeWeight = parsedWeight.coerceAtLeast(45f)
         listOf(
             WarmupSetStep(
                 stepIndex = 1,
                 percentage = 40,
-                targetWeightLbs = ((safeWeight * 0.40f) / 5f).roundToInt() * 5f,
+                targetWeightLbs = warmupLoad(0.40f),
                 recommendedReps = 8,
                 purpose = "Joint lubrication & thoracic/lumbar bracing",
                 restRecommendation = "60s rest"
@@ -69,7 +75,7 @@ fun SmartWarmupDialog(
             WarmupSetStep(
                 stepIndex = 2,
                 percentage = 65,
-                targetWeightLbs = ((safeWeight * 0.65f) / 5f).roundToInt() * 5f,
+                targetWeightLbs = warmupLoad(0.65f),
                 recommendedReps = 5,
                 purpose = "Neuromuscular coordination & bar speed",
                 restRecommendation = "75s rest"
@@ -77,9 +83,9 @@ fun SmartWarmupDialog(
             WarmupSetStep(
                 stepIndex = 3,
                 percentage = 85,
-                targetWeightLbs = ((safeWeight * 0.85f) / 5f).roundToInt() * 5f,
+                targetWeightLbs = warmupLoad(0.85f),
                 recommendedReps = 2,
-                purpose = "Spinal load acclimation (zero metabolic fatigue)",
+                purpose = "Final rehearsal, low reps",
                 restRecommendation = "90s rest"
             )
         )
@@ -188,7 +194,7 @@ fun SmartWarmupDialog(
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = "Non-fatiguing ramp protects lumbar spine while priming bone mechanoreceptors for heavy stimulus.",
+                            text = "Light ramp-up sets to rehearse the movement before your working sets.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer,
                             fontSize = 11.sp,
@@ -233,7 +239,7 @@ fun SmartWarmupDialog(
                         FilledTonalIconButton(
                             onClick = {
                                 val current = parsedWeight
-                                targetWeightInput = (current - 5f).coerceAtLeast(45f).toInt().toString()
+                                targetWeightInput = (current - 5f).coerceAtLeast(0f).toInt().toString()
                             },
                             modifier = Modifier
                                 .size(40.dp)
@@ -328,7 +334,7 @@ fun SmartWarmupDialog(
                                         }
 
                                         Text(
-                                            text = "${step.percentage}% · ${step.targetWeightLbs.toInt()} lbs × ${step.recommendedReps} reps",
+                                            text = if (step.targetWeightLbs > 0f) "${step.percentage}% · ${step.targetWeightLbs.toInt()} lbs × ${step.recommendedReps} reps" else "Bodyweight or empty hands × ${step.recommendedReps} reps",
                                             style = MaterialTheme.typography.titleSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = MaterialTheme.colorScheme.onSurface,

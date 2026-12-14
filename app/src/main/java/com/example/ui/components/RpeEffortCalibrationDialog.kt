@@ -61,7 +61,7 @@ object RpeGuidanceRepository {
             rpe = 8,
             label = "Sweet Spot for Bone Density",
             rirText = "2 reps left in tank",
-            clinicalDescription = "Clinical gold standard: Triggers mechanotransduction & osteoblast activity with pristine form and zero joint trauma.",
+            clinicalDescription = "Hard but controlled: 2 reps left in the tank with clean form. A common target for strength training.",
             osteogenicZone = "Optimal Bone Remodeling",
             isRecommended = true,
             badgeColor = Color(0xFF00E676)

@@ -132,15 +132,13 @@ fun WeightProgressionVicoChartCard(
                         sets.maxOfOrNull { it.weightLbs } ?: 0f
                     }
                     ProgressionMetric.ESTIMATED_1RM -> {
-                        // Brzycki Formula: Weight / (1.0278 - (0.0278 * Reps))
-                        sets.map { set ->
-                            if (set.repsCompleted > 0) {
-                                set.weightLbs / (1.0278f - (0.0278f * set.repsCompleted))
-                            } else 0f
+                        // Same Epley estimate the logger shows; warm-ups and timed work excluded
+                        sets.filterNot { com.example.data.StrengthMath.isWarmup(it) }.mapNotNull { set ->
+                            com.example.data.StrengthMath.estimatedOneRepMax(set.exerciseName, set.weightLbs, set.repsCompleted)
                         }.maxOrNull() ?: 0f
                     }
                     ProgressionMetric.VOLUME_LOAD -> {
-                        sets.sumOf { (it.weightLbs * it.repsCompleted).toDouble() }.toFloat()
+                        sets.sumOf { com.example.data.StrengthMath.setVolume(it).toDouble() }.toFloat()
                     }
                 }
 
@@ -547,7 +545,7 @@ fun WeightProgressionVicoChartCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics(mergeDescendants = true) {
-                            contentDescription = "Latest record on ${dateFormat.format(Date(latest.dateTimestamp))}: ${latest.exerciseName} at ${latest.weightLbs.toInt()} pounds for ${latest.repsCompleted} reps, RPE ${latest.rpeActual}, joint feel ${latest.jointFeel}"
+                            contentDescription = "Latest record on ${dateFormat.format(Date(latest.dateTimestamp))}: ${latest.exerciseName} at ${latest.weightLbs.toInt()} pounds for ${latest.repsCompleted} reps, RPE ${if (latest.rpeActual > 0) latest.rpeActual else "not rated"}, joint feel ${latest.jointFeel}"
                         }
                 ) {
                     Row(
@@ -577,7 +575,7 @@ fun WeightProgressionVicoChartCard(
                             color = MaterialTheme.colorScheme.surface
                         ) {
                             Text(
-                                text = "RPE ${latest.rpeActual} • ${latest.jointFeel}",
+                                text = "RPE ${if (latest.rpeActual > 0) latest.rpeActual else "–"} • ${latest.jointFeel}",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -637,7 +635,7 @@ fun WeightProgressionVicoChartCard(
                         Spacer(modifier = Modifier.height(6.dp))
 
                         progressionPoints.forEachIndexed { index, point ->
-                            val pointDesc = "Session ${index + 1} on ${dateFormat.format(Date(point.dateTimestamp))}: ${point.exerciseName}, ${point.weightLbs.toInt()} pounds, ${point.repsCompleted} reps, RPE ${point.rpeActual}, joint condition ${point.jointFeel}"
+                            val pointDesc = "Session ${index + 1} on ${dateFormat.format(Date(point.dateTimestamp))}: ${point.exerciseName}, ${point.weightLbs.toInt()} pounds, ${point.repsCompleted} reps, RPE ${if (point.rpeActual > 0) point.rpeActual else "not rated"}, joint condition ${point.jointFeel}"
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -654,7 +652,7 @@ fun WeightProgressionVicoChartCard(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = "${point.weightLbs.toInt()} lbs × ${point.repsCompleted} (RPE ${point.rpeActual})",
+                                    text = "${point.weightLbs.toInt()} lbs × ${point.repsCompleted} (RPE ${if (point.rpeActual > 0) point.rpeActual else "–"})",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface

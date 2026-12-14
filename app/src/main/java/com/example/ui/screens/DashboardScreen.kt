@@ -103,7 +103,6 @@ import com.example.ui.VitalViewModel
 import com.example.ui.components.AIRecommendationsCard
 import com.example.ui.components.CustomFlowRow
 import com.example.ui.components.AuthSyncCard
-import com.example.ui.components.BoneDensityDxaSimulatorCard
 import com.example.ui.components.FirstWorkoutOnboardingCard
 import com.example.ui.components.ProgressiveOverloadHighlightCard
 import com.example.ui.components.ProgressiveOverloadInfo
@@ -715,12 +714,6 @@ fun DashboardScreen(
                             Spacer(modifier = Modifier.height(16.dp))
                         }
 
-                        // DXA Simulator (Bone Density)
-                        if (insightsCategoryFilter == "All" || insightsCategoryFilter == "Bone Density") {
-                            BoneDensityDxaSimulatorCard()
-                            Spacer(modifier = Modifier.height(16.dp))
-                        }
-
                         if (viewModel != null && (insightsCategoryFilter == "All" || insightsCategoryFilter == "Load & Volume")) {
                             WeightProgressionVicoChartCard(
                                 allSessions = sessions,
@@ -797,7 +790,7 @@ fun DashboardScreen(
                         color = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                     Text(
-                        text = "Why heavy axial loading (RPE 7-8) drives osteoblast remodeling in women 35+.",
+                        text = "What research says about strength training and bone health.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
                     )
@@ -1184,7 +1177,7 @@ fun BoneDensityTrendsVicoChartCard(
                             modifier = Modifier.size(13.dp)
                         )
                         Text(
-                            text = "BONE STRENGTH SCORE",
+                            text = "LOAD SCORE",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.6.sp,
@@ -1232,14 +1225,14 @@ fun BoneDensityTrendsVicoChartCard(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Bone Strength Stimulus",
+                        text = "Hip & Spine Load",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Tracking the bone-building stimulus of each workout",
+                        text = "How much load each workout put through your hips and spine",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1269,7 +1262,7 @@ fun BoneDensityTrendsVicoChartCard(
                             .padding(top = 1.dp)
                     )
                     Text(
-                        text = "The Bone Density Stimulus Score calculates axial mechanical tension on the spine & femur, progressive overload weight, and intensity (RPE 7-8) from your logged workouts.",
+                        text = "Load score = weight × reps on squats, hinges and carries, adjusted for effort. It tracks training, not bone density, which only a DXA scan can measure.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 18.sp
@@ -1946,8 +1939,18 @@ fun calculateWeeklyFrequencyData(
 
     val result = mutableListOf<WeeklyFrequencyDataPoint>()
 
-    // Generate past 8 calendar weeks including current week
-    for (i in 7 downTo 0) {
+    // Up to 8 calendar weeks including the current one, but never weeks before the user's first
+    // logged session: weeks before they started are not "missed" weeks.
+    val firstSessionMillis = sessions.minOfOrNull { it.dateTimestamp }
+    val weeksSinceStart = if (firstSessionMillis == null) 0 else {
+        val startCal = Calendar.getInstance().apply {
+            timeInMillis = firstSessionMillis
+            set(Calendar.DAY_OF_WEEK, firstDayOfWeek)
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }
+        ((System.currentTimeMillis() - startCal.timeInMillis) / (7L * 24 * 60 * 60 * 1000)).toInt()
+    }
+    for (i in minOf(7, weeksSinceStart) downTo 0) {
         val weekCal = Calendar.getInstance().apply {
             add(Calendar.WEEK_OF_YEAR, -i)
         }
@@ -1994,6 +1997,7 @@ fun calculateBoneDensityTrends(
         var axialVolume = 0f
         var compoundSetCount = 0
         var totalRpe = 0
+        var ratedCount = 0
 
         for (set in sets) {
             val name = set.exerciseName.lowercase()
@@ -2003,13 +2007,13 @@ fun calculateBoneDensityTrends(
                     name.contains("row") || name.contains("clean")
 
             val weightFactor = if (isAxialCompound) 1.5f else 1.0f
-            val setVolume = set.weightLbs * set.repsCompleted * weightFactor
+            val setVolume = com.example.data.StrengthMath.setVolume(set) * weightFactor
             axialVolume += setVolume
             if (isAxialCompound) compoundSetCount++
-            totalRpe += set.rpeActual
+            if (set.rpeActual > 0) { totalRpe += set.rpeActual; ratedCount++ }
         }
 
-        val avgRpe = if (sets.isNotEmpty()) totalRpe.toFloat() / sets.size.toFloat() else 7.5f
+        val avgRpe = if (ratedCount > 0) totalRpe.toFloat() / ratedCount.toFloat() else 7.5f
 
         // Osteogenic stimulus score combines axial tonnage and intensity factor (RPE / 8.0)
         val rpeMultiplier = (avgRpe / 7.5f).coerceIn(0.8f, 1.4f)
@@ -2017,9 +2021,9 @@ fun calculateBoneDensityTrends(
         val osteogenicScore = (baseVolume * 0.85f * rpeMultiplier)
 
         val tier = when {
-            osteogenicScore >= 3500f -> "Optimal Remodeling"
-            osteogenicScore >= 2000f -> "Active Stimulus"
-            else -> "Maintenance"
+            osteogenicScore >= 3500f -> "High load"
+            osteogenicScore >= 2000f -> "Moderate load"
+            else -> "Light load"
         }
 
         BoneDensityTrendDataPoint(

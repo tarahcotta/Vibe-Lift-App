@@ -154,16 +154,9 @@ fun RoutineTableScreen(
                         ) {
                             routines.forEachIndexed { index, r ->
                                 val isSelected = selectedTabIndex == index
-                                val dayFocus = when {
-                                    r.dayName.contains("Axial", ignoreCase = true) || r.dayName.contains("Lower", ignoreCase = true) || r.dayName.contains("Squat", ignoreCase = true) -> "Lower & Spine"
-                                    r.dayName.contains("Hinge", ignoreCase = true) || r.dayName.contains("Grip", ignoreCase = true) || r.dayName.contains("Posterior", ignoreCase = true) || r.dayName.contains("Deadlift", ignoreCase = true) -> "Hinge & Grip"
-                                    r.dayName.contains("Upper", ignoreCase = true) || r.dayName.contains("Press", ignoreCase = true) || r.dayName.contains("Pull", ignoreCase = true) -> "Upper & Posture"
-                                    r.dayName.contains("Density", ignoreCase = true) || r.dayName.contains("Power", ignoreCase = true) -> "Osteogenic Core"
-                                    index == 0 -> "Lower & Spine"
-                                    index == 1 -> "Hinge & Grip"
-                                    index == 2 -> "Upper & Posture"
-                                    else -> "Compound Strength"
-                                }
+                                // Use the routine's own focus ("Day 2: Hips, Grip & Lower Back" -> "Hips, Grip & Lower Back")
+                                // so two days can never show the same label.
+                                val dayFocus = r.dayName.substringAfter(":", r.dayName).substringBefore(" + ").trim()
                                 Surface(
                                     modifier = Modifier
                                         .weight(1f)
@@ -196,7 +189,8 @@ fun RoutineTableScreen(
                                             fontSize = 11.sp,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                             color = if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
+                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                            maxLines = 2,
                                             overflow = TextOverflow.Ellipsis
                                         )
                                     }

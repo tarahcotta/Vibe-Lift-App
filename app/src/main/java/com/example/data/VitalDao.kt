@@ -95,10 +95,10 @@ interface VitalDao {
     @Query("SELECT * FROM logged_sets ORDER BY id DESC")
     fun getAllLoggedSets(): Flow<List<LoggedSetEntity>>
 
-    @Query("SELECT MAX(weightLbs) FROM logged_sets WHERE exerciseName = :exerciseName")
+    @Query("SELECT MAX(weightLbs) FROM logged_sets WHERE exerciseName = :exerciseName AND jointFeel != 'Warmup'")
     fun getMaxWeightForExercise(exerciseName: String): Flow<Float?>
 
-    @Query("SELECT * FROM logged_sets WHERE exerciseName = :exerciseName ORDER BY id DESC LIMIT 1")
+    @Query("SELECT * FROM logged_sets WHERE exerciseName = :exerciseName AND jointFeel != 'Warmup' ORDER BY id DESC LIMIT 1")
     suspend fun getLastSetForExercise(exerciseName: String): LoggedSetEntity?
 
     @Query("SELECT * FROM logged_sets WHERE exerciseName = :exerciseName ORDER BY id DESC LIMIT 10")

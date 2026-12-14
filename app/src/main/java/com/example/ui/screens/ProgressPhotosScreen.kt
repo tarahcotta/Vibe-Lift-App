@@ -87,10 +87,10 @@ fun ProgressPhotosScreen(
     var comparisonPhotoB by remember { mutableStateOf<ProgressPhotoEntity?>(null) }
     var isPrivacyBannerDismissed by remember { mutableStateOf(false) }
 
-    // Seed sample baseline if completely empty on initial load
-    LaunchedEffect(allPhotos.size) {
-        if (allPhotos.isEmpty()) {
-            viewModel.seedSampleProgressPhotosIfEmpty()
+    // Clean up illustrated sample checkpoints left by earlier builds.
+    LaunchedEffect(allPhotos.any { it.isSample }) {
+        if (allPhotos.any { it.isSample }) {
+            viewModel.removeSampleProgressPhotos()
         }
     }
 
@@ -1133,26 +1133,6 @@ fun AddProgressPhotoDialog(
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Gallery", fontSize = 12.sp)
                     }
-                }
-
-                // Quick Demo Posture Silhouette Scan Option
-                OutlinedButton(
-                    onClick = {
-                        val bmp = LocalPhotoStorageManager.createSamplePostureBitmap(
-                            title = "${selectedPoseCategory.displayName} Scan",
-                            subtitle = "Logged Posture Checkpoint",
-                            isImproved = true,
-                            angle = selectedPoseCategory.displayName
-                        )
-                        selectedBitmap = bmp
-                        selectedImageUri = null
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Icon(Icons.Default.AccessibilityNew, contentDescription = "Scan", modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Generate Posture Guide Scan", fontSize = 12.sp)
                 }
 
                 // Image Preview Box with Alignment Plumb-Line Grid

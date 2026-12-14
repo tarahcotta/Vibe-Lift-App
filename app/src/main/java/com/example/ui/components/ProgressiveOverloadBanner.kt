@@ -162,7 +162,7 @@ fun PersonalBestNotificationBanner(
                             Spacer(modifier = Modifier.width(6.dp))
                             Icon(
                                 imageVector = Icons.Default.AutoAwesome,
-                                contentDescription = "Icon",
+                                contentDescription = null,
                                 tint = BoneDensityGold,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -219,7 +219,7 @@ fun ProgressiveOverloadTag(
         ) {
             Icon(
                 imageVector = if (isReadyForIncrement) Icons.AutoMirrored.Filled.TrendingUp else Icons.Default.EmojiEvents,
-                contentDescription = "Icon",
+                contentDescription = null,
                 tint = if (isReadyForIncrement) MaterialTheme.colorScheme.primary else BoneDensityGold,
                 modifier = Modifier.size(12.dp)
             )
@@ -267,7 +267,7 @@ fun ProgressiveOverloadHighlightCard(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.TrendingUp,
-                                contentDescription = "Icon",
+                                contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -306,7 +306,7 @@ fun ProgressiveOverloadHighlightCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.FitnessCenter,
-                            contentDescription = "Icon",
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )

@@ -157,7 +157,7 @@ fun ProfileSetupScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.AccountCircle,
-                        contentDescription = "Icon",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(28.dp)
                     )
@@ -208,7 +208,7 @@ fun ProfileSetupScreen(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Default.Shield,
-                                contentDescription = "Health Assessment",
+                                contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(22.dp)
                             )
@@ -276,7 +276,7 @@ fun ProfileSetupScreen(
                                 } else {
                                     Icon(
                                         imageVector = Icons.Default.Person,
-                                        contentDescription = "Icon",
+                                        contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -322,7 +322,7 @@ fun ProfileSetupScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.VerifiedUser,
-                        contentDescription = "Icon",
+                        contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -414,7 +414,7 @@ fun ProfileSetupScreen(
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "If you've had a bone density scan (DXA), check your report for the 'T-Score' of the lumbar spine or femoral neck. Normal is ≥ -1.0. Osteopenia is -1.0 to -2.5. If you don't have a scan, Vital Strength will estimate your baseline based on age and training history.",
+                    text = "If you've had a bone density scan (DXA), check your report for the 'T-Score' of the lumbar spine or femoral neck. Normal is ≥ -1.0. Osteopenia is -1.0 to -2.5. If you don't have a scan, leave this blank. Vital Strength doesn't estimate T-scores, and nothing in the app is medical advice; talk to your doctor about bone density testing.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -464,7 +464,7 @@ fun ProfileSetupScreen(
                                 {
                                     Icon(
                                         imageVector = Icons.Default.Check,
-                                        contentDescription = "Icon",
+                                        contentDescription = null,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -527,7 +527,7 @@ fun ProfileSetupScreen(
                                 {
                                     Icon(
                                         imageVector = Icons.Default.Check,
-                                        contentDescription = "Icon",
+                                        contentDescription = null,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -711,7 +711,7 @@ fun ProfileSetupScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.CloudDone,
-                        contentDescription = "Icon",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.width(10.dp))

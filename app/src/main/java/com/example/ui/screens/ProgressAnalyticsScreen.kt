@@ -77,7 +77,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.components.FirstWorkoutOnboardingCard
-import com.example.ui.components.BoneDensityDxaSimulatorCard
 import com.example.ui.components.ProgressiveOverloadHighlightCard
 import com.example.ui.components.LoadBearingVolumeChart
 import com.example.ui.components.WeightProgressionVicoChartCard
@@ -350,7 +349,7 @@ fun ProgressAnalyticsScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Timeline,
-                                contentDescription = "Icon",
+                                contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimary
                             )
                         }
@@ -424,11 +423,6 @@ fun ProgressAnalyticsScreen(
             allSessions = sessions,
             allLoggedSets = allLoggedSets
         )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Clinical LIFTMOR DXA Bone Density Simulation Model
-        BoneDensityDxaSimulatorCard()
 
         Spacer(modifier = Modifier.height(20.dp))
 
@@ -593,7 +587,7 @@ fun SessionHistoryExpandableItem(
                                 modifier = Modifier.weight(1f)
                             )
                             Text(
-                                text = "${s.weightLbs.toInt()} lbs × ${s.repsCompleted} reps @RPE${s.rpeActual} [${s.jointFeel}]",
+                                text = "${s.weightLbs.toInt()} lbs × ${s.repsCompleted} reps @RPE${if (s.rpeActual > 0) s.rpeActual else "–"} [${s.jointFeel}]",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -611,7 +605,7 @@ fun SessionHistoryExpandableItem(
                             onClick = onDelete,
                             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                         ) {
-                            Icon(imageVector = Icons.Default.Delete, contentDescription = "Icon", modifier = Modifier.size(16.dp))
+                            Icon(imageVector = Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("Delete Entry")
                         }

@@ -10,10 +10,14 @@
 /.idea/assetWizardSettings.xml
 .DS_Store
 /build
-!/app/build/outputs/bundle/release/app-release.aab
 /captures
 .externalNativeBuild
 .cxx
 local.properties
 .env
 debug.keystore
+
+# Signing keys and service config never go in the repo
+*.jks
+*.keystore
+google-services.json

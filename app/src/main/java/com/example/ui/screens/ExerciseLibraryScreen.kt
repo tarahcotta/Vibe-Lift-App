@@ -269,7 +269,7 @@ fun ExerciseLibraryScreen(
                         {
                             Icon(
                                 imageVector = Icons.Default.Check,
-                                contentDescription = "Icon",
+                                contentDescription = null,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -567,7 +567,7 @@ fun ExerciseCardItem(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = Icons.Default.FitnessCenter,
-                    contentDescription = "Icon",
+                    contentDescription = null,
                     modifier = Modifier.size(14.dp),
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -774,7 +774,7 @@ fun ExerciseDetailSheetContent(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Default.Lightbulb,
-                            contentDescription = "Icon",
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.onTertiaryContainer,
                             modifier = Modifier.size(20.dp)
                         )
@@ -856,7 +856,7 @@ fun ExerciseDetailSheetContent(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = "Icon",
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier
                                 .size(18.dp)
@@ -891,7 +891,7 @@ fun ExerciseDetailSheetContent(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Warning,
-                            contentDescription = "Icon",
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier
                                 .size(18.dp)
@@ -919,7 +919,7 @@ fun ExerciseDetailSheetContent(
                         .testTag("select_exercise_for_workout_button"),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Icon(imageVector = Icons.Default.FitnessCenter, contentDescription = "Icon")
+                    Icon(imageVector = Icons.Default.FitnessCenter, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Include in Next Workout Session")
                 }

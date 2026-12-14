@@ -781,7 +781,7 @@ fun FloatingRestTimerBar(
                         ) {
                             Icon(
                                 imageVector = if (isFinished) Icons.Default.NotificationsActive else Icons.Default.Timer,
-                                contentDescription = "Icon",
+                                contentDescription = null,
                                 tint = if (isFinished) Color.White else MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(20.dp)
                             )

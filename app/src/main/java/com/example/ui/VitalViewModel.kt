@@ -162,7 +162,8 @@ class VitalViewModel(application: Application) : AndroidViewModel(application) {
         )
 
         personalBests = repository.allLoggedSets.map { sets ->
-            sets.groupBy { it.exerciseName }
+            sets.filterNot { com.example.data.StrengthMath.isWarmup(it) }
+                .groupBy { it.exerciseName }
                 .mapValues { entry -> entry.value.maxOfOrNull { it.weightLbs } ?: 0f }
         }.stateIn(
             scope = viewModelScope,
@@ -172,7 +173,7 @@ class VitalViewModel(application: Application) : AndroidViewModel(application) {
 
         progressiveOverloadList = repository.allLoggedSets.map { sets: List<LoggedSetEntity> ->
             val resultList = mutableListOf<ProgressiveOverloadInfo>()
-            val groupedByExercise: Map<String, List<LoggedSetEntity>> = sets.groupBy { it.exerciseName }
+            val groupedByExercise: Map<String, List<LoggedSetEntity>> = sets.filterNot { com.example.data.StrengthMath.isWarmup(it) }.groupBy { it.exerciseName }
             for ((exerciseName, setList) in groupedByExercise) {
                 var maxWeight = 0f
                 var totalRpe = 0
@@ -182,11 +183,12 @@ class VitalViewModel(application: Application) : AndroidViewModel(application) {
                         maxWeight = set.weightLbs
                     }
                 }
-                for (set in recentSets) {
+                val ratedSets = recentSets.filter { it.rpeActual > 0 }
+                for (set in ratedSets) {
                     totalRpe += set.rpeActual
                 }
-                val avgRpe = if (recentSets.isNotEmpty()) totalRpe / recentSets.size else 8
-                val jointFeel = recentSets.firstOrNull()?.jointFeel ?: "Comfortable"
+                val avgRpe = if (ratedSets.isNotEmpty()) totalRpe / ratedSets.size else 8
+                val jointFeel = recentSets.firstOrNull { it.jointFeel != "Not rated" && it.jointFeel != "Warmup" }?.jointFeel ?: "Not rated"
                 val lowerName = exerciseName.lowercase()
                 val isCompound = lowerName.contains("squat") || lowerName.contains("deadlift") ||
                         lowerName.contains("bench") || lowerName.contains("press") ||
@@ -194,9 +196,10 @@ class VitalViewModel(application: Application) : AndroidViewModel(application) {
                         lowerName.contains("lunge") || lowerName.contains("clean") ||
                         lowerName.contains("carry") || lowerName.contains("pull")
 
-                val isReady = isCompound && avgRpe <= 8 && jointFeel != "Joint Strain"
+                val isReady = isCompound && ratedSets.isNotEmpty() && avgRpe <= 8 && jointFeel != "Joint Strain"
                 val reasoning = if (isReady) "RPE $avgRpe & $jointFeel joint feedback: primed for +5 lbs increment"
                 else if (avgRpe >= 9) "High RPE ($avgRpe) - maintain weight to solidify motor patterns"
+                else if (ratedSets.isEmpty()) "Rate effort on your sets to get load suggestions"
                 else "Joint response: $jointFeel - preserve current load"
 
                 resultList.add(
@@ -299,7 +302,7 @@ class VitalViewModel(application: Application) : AndroidViewModel(application) {
         durationSeconds: Long = 0L
     ) {
         viewModelScope.launch {
-            val totalVolume = sets.sumOf { (it.weightLbs * it.repsCompleted).toDouble() }.toFloat()
+            val totalVolume = sets.sumOf { com.example.data.StrengthMath.setVolume(it).toDouble() }.toFloat()
             val session = LoggedWorkoutSessionEntity(
                 routineDayTitle = routineDayTitle,
                 dateTimestamp = System.currentTimeMillis(),
@@ -363,69 +366,14 @@ class VitalViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun seedSampleProgressPhotosIfEmpty() {
+    /**
+     * Earlier builds seeded illustrated "sample" checkpoints into the user's own photo store.
+     * Those were never the user's data, so remove any that are still on the device.
+     */
+    fun removeSampleProgressPhotos() {
         viewModelScope.launch {
-            if (allProgressPhotos.value.isEmpty()) {
-                val now = System.currentTimeMillis()
-                val dayMs = 86400000L
-                val app = getApplication<Application>()
-
-                // Sample 1: Baseline 6 weeks ago
-                val bmp1 = LocalPhotoStorageManager.createSamplePostureBitmap(
-                    title = "Baseline Posture Scan",
-                    subtitle = "Week 1 Baseline",
-                    isImproved = false,
-                    angle = "Side View"
-                )
-                val path1 = LocalPhotoStorageManager.saveBitmapLocally(app, bmp1)
-                repository.addProgressPhoto(
-                    ProgressPhotoEntity(
-                        filePath = path1,
-                        dateTimestamp = now - (42 * dayMs),
-                        poseTag = "Side Alignment",
-                        bodyWeightLbs = 172.5f,
-                        notes = "Initial baseline posture scan. Noticed slight forward head posture and anterior pelvic tilt.",
-                        isSample = true
-                    )
-                )
-
-                // Sample 2: Intermediate Front 3 weeks ago
-                val bmp2 = LocalPhotoStorageManager.createSamplePostureBitmap(
-                    title = "Midpoint Symmetry Check",
-                    subtitle = "Week 3 Progression",
-                    isImproved = false,
-                    angle = "Front View"
-                )
-                val path2 = LocalPhotoStorageManager.saveBitmapLocally(app, bmp2)
-                repository.addProgressPhoto(
-                    ProgressPhotoEntity(
-                        filePath = path2,
-                        dateTimestamp = now - (21 * dayMs),
-                        poseTag = "Front Posture",
-                        bodyWeightLbs = 171.0f,
-                        notes = "Improving shoulder leveling after consistent face pulls and goblet squats.",
-                        isSample = true
-                    )
-                )
-
-                // Sample 3: Recent Side View 2 days ago
-                val bmp3 = LocalPhotoStorageManager.createSamplePostureBitmap(
-                    title = "Spinal Alignment Milestone",
-                    subtitle = "Week 6 Milestone",
-                    isImproved = true,
-                    angle = "Side View"
-                )
-                val path3 = LocalPhotoStorageManager.saveBitmapLocally(app, bmp3)
-                repository.addProgressPhoto(
-                    ProgressPhotoEntity(
-                        filePath = path3,
-                        dateTimestamp = now - (2 * dayMs),
-                        poseTag = "Side Alignment",
-                        bodyWeightLbs = 170.2f,
-                        notes = "Significant cervical and thoracic extension improvements. Hip hinge mechanics feeling solid.",
-                        isSample = true
-                    )
-                )
+            allProgressPhotos.value.filter { it.isSample }.forEach { photo ->
+                repository.deleteProgressPhoto(photo.id, photo.filePath)
             }
         }
     }
