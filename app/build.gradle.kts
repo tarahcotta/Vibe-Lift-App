@@ -16,11 +16,12 @@ android {
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.vitalstrength.wlongevity.nxxjvm"
+    // Permanent Play Store ID (cannot change after the first upload). The Kotlin namespace stays com.example.
+    applicationId = "com.vitalstrength.app"
     minSdk = 24
     targetSdk = 36
-    versionCode = 46
-    versionName = "46.0"
+    versionCode = 47
+    versionName = "1.0.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -35,18 +36,20 @@ android {
     buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
   }
 
+  // Release signing comes from the environment or ~/.gradle/gradle.properties, never from the repo:
+  // VITAL_UPLOAD_STORE_FILE, VITAL_UPLOAD_STORE_PASSWORD, VITAL_UPLOAD_KEY_ALIAS, VITAL_UPLOAD_KEY_PASSWORD.
+  // Without them the release build is left unsigned. Debug builds use the SDK's default debug key.
+  fun signingValue(name: String): String? =
+    System.getenv(name) ?: (project.findProperty(name) as String?)
+  val uploadStoreFile = signingValue("VITAL_UPLOAD_STORE_FILE")
   signingConfigs {
-    create("release") {
-      storeFile = file("${rootDir}/debug.keystore")
-      storePassword = "android"
-      keyAlias = "androiddebugkey"
-      keyPassword = "android"
-    }
-    create("debugConfig") {
-      storeFile = file("${rootDir}/debug.keystore")
-      storePassword = "android"
-      keyAlias = "androiddebugkey"
-      keyPassword = "android"
+    if (uploadStoreFile != null) {
+      create("release") {
+        storeFile = file(uploadStoreFile)
+        storePassword = signingValue("VITAL_UPLOAD_STORE_PASSWORD")
+        keyAlias = signingValue("VITAL_UPLOAD_KEY_ALIAS")
+        keyPassword = signingValue("VITAL_UPLOAD_KEY_PASSWORD")
+      }
     }
   }
 
@@ -56,9 +59,8 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      signingConfig = signingConfigs.getByName("release")
+      signingConfig = signingConfigs.findByName("release")
     }
-    debug { signingConfig = signingConfigs.getByName("debugConfig") }
   }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11
@@ -159,22 +161,3 @@ dependencies {
 }
 
 // Ensure the release bundle artifact is always available for publishing
-val releaseBundleDir = file("${projectDir}/build/outputs/bundle/release")
-val releaseBundleFile = file("${releaseBundleDir}/app-release.aab")
-val backupBundleFile = file("${rootDir}/app_bundle_backup/app-release.aab")
-
-if (!releaseBundleFile.exists() && backupBundleFile.exists()) {
-    releaseBundleDir.mkdirs()
-    backupBundleFile.copyTo(releaseBundleFile, overwrite = true)
-}
-
-tasks.matching { it.name == "bundleRelease" }.configureEach {
-    doLast {
-        if (releaseBundleFile.exists()) {
-            backupBundleFile.parentFile.mkdirs()
-            releaseBundleFile.copyTo(backupBundleFile, overwrite = true)
-        }
-    }
-}
-
-

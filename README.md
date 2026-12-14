@@ -1,10 +1,10 @@
-# Women's Strength (Vibe Lift)
+# Vital Strength (Vibe Lift)
 
 A native Android strength-training app for women in midlife and beyond. It builds progressive-overload routines around bone health, joint history and available equipment, logs every set, and shows progress over time.
 
 Built with Kotlin and Jetpack Compose. The project started as an export from Google AI Studio and is being prepared for release on Google Play.
 
-> **Not medical advice.** The app is a training tool. It does not diagnose, treat or monitor any condition. The bone-density card is an educational illustration of published training research, not a measurement or prediction of anyone's bone health. Talk to a clinician before starting a new exercise program.
+> **Not medical advice.** The app is a training tool. It does not diagnose, treat or monitor any condition, and it does not estimate bone density. Talk to a clinician before starting a new exercise program.
 
 ---
 
@@ -26,7 +26,7 @@ Built with Kotlin and Jetpack Compose. The project started as an export from Goo
 **Plan**
 - Onboarding and profile setup: age, strength level, equipment, training days, joint history, goals and target effort (RPE) range.
 - Routine generator that builds a weekly program from the profile.
-- AI recommendations card that asks Gemini for suggestions based on recent training.
+- AI suggestion card that asks Gemini (through Firebase AI Logic) for one tip based on recent training.
 - Smart warm-up generator and pre-workout mobility card.
 
 **Train**
@@ -40,7 +40,7 @@ Built with Kotlin and Jetpack Compose. The project started as an export from Goo
 - Dashboard, calendar and weekly summary.
 - Weight-progression and load-bearing volume charts (Vico).
 - Progress photos, stored on the device only.
-- Research explainer: an interactive card that illustrates how bone-loading studies such as LIFTMOR describe changes over time with different training frequencies. It is educational content, not a personal estimate.
+- Research guide: educational summary of strength-training and bone-health research.
 
 **Account**
 - Optional Google sign-in with Firebase Authentication.
@@ -56,7 +56,7 @@ Built with Kotlin and Jetpack Compose. The project started as an export from Goo
 | Architecture | Single activity, `ViewModel` + repository, Navigation Compose |
 | Local data | Room (KSP) |
 | Cloud | Firebase Auth, Cloud Firestore, Crashlytics, Analytics, Performance, App Check |
-| AI | Gemini REST API via Retrofit |
+| AI | Gemini via Firebase AI Logic (no API key in the app), protected by App Check |
 | Charts | Vico |
 | Images | Coil |
 | Tests | JUnit, Robolectric, Roborazzi screenshot tests |
@@ -71,7 +71,7 @@ Built with Kotlin and Jetpack Compose. The project started as an export from Goo
 - A recent Android Studio release that supports AGP 9.1 (Gradle wrapper files are not committed; Android Studio will provision Gradle on first sync).
 - JDK 17 or newer.
 - A Firebase project (for sign-in and sync).
-- A Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey) (for AI recommendations).
+- Firebase AI Logic enabled in that project (Gemini Developer API) for the AI suggestion card.
 
 The app still runs without Firebase or Gemini: sign-in and AI cards show a "not configured" state and everything else works locally.
 
@@ -97,24 +97,30 @@ Command line, once a Gradle wrapper exists:
 
 ## Configuration
 
-Never commit real keys. `.env`, `local.properties` and `debug.keystore` are git-ignored. `.env.example` holds placeholders only.
+Never commit real keys. `.env`, `local.properties`, `google-services.json` and all keystores are git-ignored. `.env.example` holds placeholders only.
 
-### Gemini
+### Gemini (Firebase AI Logic)
 
-Read from `.env` by the Secrets Gradle Plugin and exposed as `BuildConfig.GEMINI_API_KEY`.
+No Gemini key is stored in the app. In the Firebase console, open **AI Logic**, choose the Gemini Developer API, and enforce **App Check** for it. The AI card shows "unavailable" if AI Logic isn't set up.
+
+### Release signing
+
+Create an upload key once (`keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`), keep it outside the repo, and set these in the environment or `~/.gradle/gradle.properties`:
 
 ```properties
-# .env
-GEMINI_API_KEY=your-key-here
+VITAL_UPLOAD_STORE_FILE=/absolute/path/to/upload.jks
+VITAL_UPLOAD_STORE_PASSWORD=...
+VITAL_UPLOAD_KEY_ALIAS=upload
+VITAL_UPLOAD_KEY_PASSWORD=...
 ```
 
-If the value is empty or still the placeholder, the AI card is disabled.
+Without them `bundleRelease` produces an unsigned bundle. Enroll in Play App Signing on first upload.
 
 ### Firebase
 
 The app tries two sources, in order:
 
-1. **`app/google-services.json`** (recommended). In the Firebase console, add an Android app with the package name from `applicationId` in `app/build.gradle.kts`, add your debug and release SHA-1 fingerprints, then download the file into `app/`. This file is not ignored by default; keep it out of public forks if you prefer.
+1. **`app/google-services.json`** (recommended). In the Firebase console, add an Android app with the package name from `applicationId` in `app/build.gradle.kts`, add your debug and release SHA-1 fingerprints, then download the file into `app/`. It is git-ignored. The package name is now `com.vitalstrength.app`, so register a new Android app for it.
 2. **Environment variables at build time.** These are read with `System.getenv`, not from `.env`:
    ```bash
    export FIREBASE_API_KEY=...
@@ -144,7 +150,7 @@ app/src/main/java/com/example/
 ├── data/                 Room entities + DAO, repository, Firebase auth & Firestore sync,
 │   │                     routine generator, exercise library, local photo storage
 │   └── musclewiki/       MuscleWiki API client and models
-├── network/              Gemini API service, network monitor
+├── network/              Network monitor
 └── ui/
     ├── MainContainer.kt  Navigation shell and bottom bar
     ├── VitalViewModel.kt
@@ -154,7 +160,7 @@ app/src/main/java/com/example/
     └── theme/            Color, type, shape and plate tokens
 firestore.rules           Firestore security rules
 firebase-blueprint.json   Firestore data model
-.scripts/                 One-off Python patch scripts from the AI Studio build process
+docs/                     Privacy policy draft and Play Data safety notes
 ```
 
 ---
@@ -171,15 +177,19 @@ Includes Robolectric UI tests, an accessibility verification test, a Google sign
 
 ## Before publishing
 
-Items to resolve before a Google Play release:
+Done in code:
 
-- [ ] **Release signing.** `release` currently signs with `debug.keystore`. Play rejects debug-signed bundles. Create an upload key, store its passwords outside the repo, and enroll in Play App Signing.
-- [ ] **Application ID.** `com.aistudio.vitalstrength.wlongevity.nxxjvm` was generated by AI Studio. It cannot change after the first upload, so pick the final ID first.
-- [ ] **Gemini key in the client.** A key compiled into the app can be extracted. Restrict it in Google Cloud, or move calls behind Firebase AI Logic / a backend with App Check.
-- [ ] **Privacy policy and Data safety form.** Required because the app collects account, health-adjacent fitness data and photos.
-- [ ] **Health claims.** Keep store listing and in-app copy for the bone-density card educational, without diagnostic language.
-- [ ] **Committed bundle.** `app_bundle_backup/app-release.aab` is checked in and copied into the build output by a Gradle hook. Remove it once real builds are signed.
-- [ ] **Testing track.** New personal Play accounts need a closed test with 12+ testers for 14 days before production.
+- [x] Application ID `com.vitalstrength.app` and app name "Vital Strength".
+- [x] Release signing from environment or Gradle properties; no debug key, no committed bundle.
+- [x] Gemini moved to Firebase AI Logic with App Check; no key in the APK.
+- [x] Unsupported health claims and generated sample data removed.
+
+Still to do outside the code:
+
+- [ ] Register `com.vitalstrength.app` in Firebase, add SHA-1s, download `google-services.json`.
+- [ ] Enable Firebase AI Logic and enforce App Check.
+- [ ] Publish the privacy policy ([draft](docs/privacy-policy.md)) at a public URL and complete Data safety ([notes](docs/play-data-safety.md)).
+- [ ] Closed test with 12+ testers for 14 days before production.
 
 ---
 
