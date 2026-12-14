@@ -229,33 +229,36 @@ object ExerciseVideoRepository {
                 )
             )
 
-            else -> ExerciseVideoDetails(
+            else -> {
+              // Previously every other exercise got the same made-up, time-stamped cues.
+              // Use this exercise's own library entry when there is one, and no fake timestamps.
+              val libraryItem = com.example.data.ExerciseLibraryRepository.exercises.firstOrNull {
+                  it.name.equals(exerciseName, ignoreCase = true) ||
+                      exerciseName.contains(it.name, ignoreCase = true) || it.name.contains(exerciseName, ignoreCase = true)
+              }
+              ExerciseVideoDetails(
                 exerciseName = exerciseName,
-                category = "Compound Lift • Structural Alignment",
+                category = libraryItem?.muscleGroup ?: "Strength exercise",
                 primaryVideoUrl = directMuscleWiki,
                 availableAngles = angles,
-                timestamps = listOf(
-                    VideoTimestampCue(0, "Stance & Grip", "Set solid base of support and brace core cylinder."),
-                    VideoTimestampCue(3, "Controlled Motion", "Execute full range of motion under controlled tempo."),
-                    VideoTimestampCue(7, "Peak Contraction", "Hold top contraction with balanced joint alignment."),
-                    VideoTimestampCue(10, "Controlled Return", "Lower with eccentric control without dropping weight.")
+                timestamps = emptyList(),
+                jointSafetyCheckpoints = libraryItem?.proFormTips?.takeIf { it.isNotEmpty() } ?: listOf(
+                    "Keep your back in its natural position, not rounded or arched.",
+                    "Move at a steady pace; don't bounce or swing.",
+                    "Use the range you can control without pain."
                 ),
-                jointSafetyCheckpoints = listOf(
-                    "Neutral Spine: Protects vertebrae throughout the active movement.",
-                    "Controlled Tempo: Minimizes joint and tendon momentum shock.",
-                    "Full Range of Motion: Optimizes osteogenic bone loading."
-                ),
-                commonMistakesToAvoid = listOf(
-                    "Using momentum or body swing to cheat weight.",
-                    "Cutting range of motion short.",
-                    "Holding breath without bracing."
+                commonMistakesToAvoid = libraryItem?.commonMistakes?.takeIf { it.isNotEmpty() } ?: listOf(
+                    "Swinging the weight to get it up.",
+                    "Cutting the movement short.",
+                    "Holding your breath."
                 ),
                 readinessChecklistItems = listOf(
                     "Proper joint alignment established before initiating rep.",
                     "Core braced and breathing rhythm controlled.",
                     "Full range of motion planned without cutting depth."
                 )
-            )
+              )
+            }
         }
     }
 }
@@ -420,7 +423,7 @@ fun ExerciseVideoPlayerBox(
                     },
                     label = {
                         Text(
-                            text = if (isDataSaverMode) "Data Saver: ON" else "Data Saver: OFF",
+                            text = "Use less data",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (isDataSaverMode) FontWeight.Bold else FontWeight.Normal
                         )
@@ -501,7 +504,7 @@ fun ExerciseVideoPlayerBox(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Default.PlayArrow,
-                                    contentDescription = "Start Stream",
+                                    contentDescription = "Play video",
                                     tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(32.dp)
                                 )
@@ -509,14 +512,14 @@ fun ExerciseVideoPlayerBox(
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "Data Saver Active",
+                            text = "Video paused to save data",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Tap to stream HD muscle form video (Cellular save)",
+                            text = "Tap play to load it",
                             style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.75f)
                         )
@@ -590,6 +593,7 @@ fun ExerciseVideoPlayerBox(
                 }
                 Spacer(modifier = Modifier.height(12.dp))
             }
+            if (videoDetails.timestamps.isNotEmpty()) { // generic fallback has no cues synced to the video
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
@@ -723,6 +727,7 @@ fun ExerciseVideoPlayerBox(
                     }
                 }
             }
+            } // timestamps not empty
 
             Spacer(modifier = Modifier.height(10.dp))
 
@@ -1017,14 +1022,8 @@ fun ExerciseVideoPlayerBox(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                TextButton(
-                    onClick = {
-                        videoDetails.readinessChecklistItems.indices.forEach { checklistState[it] = true }
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    }
-                ) {
-                    Text("Check All Ready", style = MaterialTheme.typography.labelMedium)
-                }
+                // "Check All Ready" removed: ticking every item at once defeats a safety checklist.
+                Spacer(modifier = Modifier.weight(1f))
 
                 Button(
                     onClick = {
@@ -1033,11 +1032,10 @@ fun ExerciseVideoPlayerBox(
                         onDismiss?.invoke()
                     },
                     shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (allChecked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
-                    )
+                    // Same primary style either way; only the label reflects the checklist.
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {
-                    Text(if (allChecked) "Start Working Set" else "Done Watching", fontWeight = FontWeight.Bold)
+                    Text(if (allChecked) "Start set" else "Done", fontWeight = FontWeight.Bold)
                 }
             }
         }

@@ -585,7 +585,7 @@ fun ExerciseCardItem(
 
             // Target Bones & Joints
             Text(
-                text = "🦴 Targets: ${exercise.targetBonesAndJoints}",
+                text = "Works: ${exercise.targetBonesAndJoints}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -736,9 +736,10 @@ fun ExerciseDetailSheetContent(
                         .padding(16.dp),
                     verticalAlignment = Alignment.Top
                 ) {
-                    Text(
-                        text = "🦴",
-                        style = MaterialTheme.typography.bodyLarge
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {

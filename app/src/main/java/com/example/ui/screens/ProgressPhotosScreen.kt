@@ -143,7 +143,7 @@ fun ProgressPhotosScreen(
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "100% On-Device Privacy · Photos never leave this phone",
+                            text = "Photos stay on this phone",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -584,8 +584,12 @@ fun ProgressPhotoComparisonView(
         return
     }
 
-    val photoA = selectedPhotoA ?: allPhotos.last()
-    val photoB = selectedPhotoB ?: allPhotos.first()
+    // Default to oldest vs newest by date, not by list position (the list can be filtered or re-sorted),
+    // and never the same photo on both sides.
+    val oldest = allPhotos.minBy { it.dateTimestamp }
+    val newest = allPhotos.filter { it.id != oldest.id }.maxBy { it.dateTimestamp }
+    val photoA = selectedPhotoA ?: oldest
+    val photoB = (selectedPhotoB ?: newest).let { if (it.id == photoA.id) allPhotos.first { p -> p.id != photoA.id } else it }
 
     val daysDelta = remember(photoA, photoB) {
         val diffMs = photoB.dateTimestamp - photoA.dateTimestamp
@@ -632,7 +636,7 @@ fun ProgressPhotoComparisonView(
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "Posture Grid",
+                            text = "Centre line",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -799,7 +803,7 @@ fun ProgressPhotoComparisonView(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Plumb Line Fine-Tune",
+                            text = "Move the centre line to line up your body in both photos",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
@@ -862,7 +866,7 @@ fun ProgressPhotoComparisonView(
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Choose Before Photo (A):",
+            text = "Before: tap a photo",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -884,7 +888,7 @@ fun ProgressPhotoComparisonView(
         Spacer(modifier = Modifier.height(10.dp))
 
         Text(
-            text = "Choose After Photo (B):",
+            text = "After: tap a photo",
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
