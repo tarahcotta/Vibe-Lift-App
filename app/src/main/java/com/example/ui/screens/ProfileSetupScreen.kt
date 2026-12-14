@@ -59,7 +59,8 @@ fun ProfileSetupScreen(
     }
 
     var weightInput by remember(currentProfile) {
-        mutableStateOf(currentProfile?.weightLbs?.toString() ?: "165")
+        // 165f.toString() rendered "165.0"; show whole numbers without the decimal
+        mutableStateOf(currentProfile?.weightLbs?.let { w -> if (w % 1f == 0f) w.toInt().toString() else w.toString() } ?: "165")
     }
 
     val availableFitnessGoals = remember {
@@ -286,20 +287,20 @@ fun ProfileSetupScreen(
 
                         Column {
                             Text(
-                                text = currentUser?.email ?: (if (currentUser?.isAnonymous == true) "Anonymous Guest Account" else if (isFirebaseConfigured) "Not Signed In (Local Only)" else "Local Offline Storage"),
+                                text = currentUser?.email ?: (if (currentUser?.isAnonymous == true) "Guest account" else "Saved on this phone only"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             when (syncStatus) {
-                                is SyncStatus.Syncing -> Text("Syncing to Firestore...", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                                is SyncStatus.Success -> Text("Firestore Cloud Backup Active", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                                is SyncStatus.Error -> Text("Cloud Sync Error", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                                is SyncStatus.Syncing -> Text("Backing up…", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                is SyncStatus.Success -> Text("Backed up", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                is SyncStatus.Error -> Text("Backup failed. Check your connection.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                                 else -> Text(
-                                    if (currentUser != null) "Cloud Synced"
-                                    else if (isFirebaseConfigured) "Ready to Sign In"
-                                    else "On-Device Room DB Active",
+                                    if (currentUser != null) "Backed up"
+                                    else if (isFirebaseConfigured) "Sign in to back up your workouts"
+                                    else "Backup isn't available in this build",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -329,9 +330,9 @@ fun ProfileSetupScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = if (currentUser != null) {
-                            "Manage Account / Sign Out"
+                            "Account and sign out"
                         } else if (isFirebaseConfigured) {
-                            "Sign In to Save Progress"
+                            "Sign in to back up"
                         } else {
                             "Set Up Cloud Sync (Firebase)"
                         },
@@ -373,6 +374,7 @@ fun ProfileSetupScreen(
                         value = ageInput,
                         onValueChange = { ageInput = it.filter { char -> char.isDigit() } },
                         label = { Text("Age") },
+                        supportingText = { Text("Sets rest times and effort") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier
@@ -717,7 +719,7 @@ fun ProfileSetupScreen(
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = "Profile saved successfully! Longevity routines have been tailored to your age and goals.",
+                        text = "Saved. Your plan now uses these answers.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )

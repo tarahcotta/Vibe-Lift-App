@@ -64,17 +64,19 @@ fun OnboardingScreen(
 
     val experienceLevels = remember {
         listOf(
-            Triple("Beginner / Novice", "New to lifting. Learn confident form with lighter weights and guided movements.", Icons.Default.FitnessCenter),
-            Triple("Intermediate", "Consistent lifter. Ready to progressively increase load and master compound lifts.", Icons.AutoMirrored.Filled.TrendingUp),
-            Triple("Advanced", "Experienced lifter. Looking for targeted bone-density peaks and structured periodization.", Icons.Default.Shield)
+            // Titles are the stored values, so they must match Profile's Beginner/Intermediate/Advanced chips.
+            // Descriptions are about what you do, not how you see yourself.
+            Triple("Beginner", "New to weights, or back after a long break.", Icons.Default.FitnessCenter),
+            Triple("Intermediate", "I've lifted at least twice a week for 6+ months and know squats, hinges and presses.", Icons.AutoMirrored.Filled.TrendingUp),
+            Triple("Advanced", "I've trained consistently for 2+ years and track the weights I lift.", Icons.Default.Shield)
         )
     }
 
     val ageGroups = remember {
         listOf(
-            Pair("20-35", 28),
-            Pair("36-50", 43),
-            Pair("51-65", 58),
+            Pair("18–35", 28),
+            Pair("36–50", 43),
+            Pair("51–65", 58),
             Pair("66+", 72)
         )
     }
@@ -103,11 +105,12 @@ fun OnboardingScreen(
                 if (pagerState.currentPage in 1..3) {
                     TextButton(
                         onClick = {
-                            // Save default/current selections and complete
+                            // Keep what was answered; fall back to the conservative defaults for the rest.
+                            val defaults = UserProfileEntity()
                             viewModel.saveUserProfile(
                                 UserProfileEntity(
-                                    age = mappedAge,
-                                    strengthLevel = experienceLevel,
+                                    age = if (mappedAge > 0) mappedAge else defaults.age,
+                                    strengthLevel = experienceLevel.ifBlank { "Beginner" },
                                     fitnessGoals = selectedGoals.joinToString(", ")
                                 )
                             )
@@ -116,7 +119,7 @@ fun OnboardingScreen(
                         modifier = Modifier.testTag("onboarding_skip_button")
                     ) {
                         Text(
-                            text = "Skip Setup",
+                            text = "Skip",
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -296,7 +299,8 @@ fun OnboardingScreen(
                     selectedGoals = selectedGoals,
                     experienceLevel = experienceLevel,
                     ageGroup = selectedAgeGroup,
-                    age = mappedAge
+                    age = mappedAge,
+                    onEditStep = { page -> coroutineScope.launch { pagerState.animateScrollToPage(page) } }
                 )
             }
         }
@@ -345,8 +349,8 @@ private fun OnboardingWelcomePage(
         }
 
         Text(
-            text = "Build lasting strength, protect your bones, and feel energized at every age.",
-            style = MaterialTheme.typography.headlineMedium,
+            text = "Get stronger with a plan built around you.",
+            style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface,
@@ -354,7 +358,7 @@ private fun OnboardingWelcomePage(
         )
 
         Text(
-            text = "Personalized strength training designed for women's physiology, joint longevity, and bone health.",
+            text = "Answer 3 questions and we'll set your starting weights, effort and rest times. Takes about a minute.",
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -370,15 +374,8 @@ private fun OnboardingWelcomePage(
                 .height(44.dp)
                 .testTag("explore_instantly_button")
         ) {
-            Icon(
-                imageVector = Icons.Default.PlayArrow,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = "Take a quick tour first →",
+                text = "Skip questions and look around",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary
@@ -410,25 +407,9 @@ private fun OnboardingWelcomePage(
                         modifier = Modifier.weight(1f)
                     )
                     StatPill(
-                        value = "Joint-aware",
-                        label = "Exercises adapt to your joints",
+                        value = "Swappable",
+                        label = "Change any exercise that doesn't suit you",
                         modifier = Modifier.weight(1f)
-                    )
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.Info,
-                        contentDescription = "Info",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Or customize your profile in 3 quick steps below.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
@@ -583,7 +564,7 @@ private fun OnboardingExperiencePage(
         )
 
         Text(
-            text = "Calibrating your starting weights, intensity guidelines, and exercise complexity.",
+            text = "This sets your starting weights and which exercise versions you see.",
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -694,7 +675,7 @@ private fun OnboardingAgeGroupPage(
         }
 
         Text(
-            text = "Select your age group",
+            text = "How old are you?",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -703,7 +684,7 @@ private fun OnboardingAgeGroupPage(
         )
 
         Text(
-            text = "Recovery needs change across life stages. We customize your training and rest windows accordingly.",
+            text = "We only use this to set rest times and how hard sessions should feel.",
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -789,11 +770,11 @@ private fun OnboardingAgeGroupPage(
 
 private fun getAgeGroupInfo(group: String): Pair<String, ImageVector> {
     return when (group) {
-        "20-35" -> Pair("Peak Bone Mass & Power Adaptation", Icons.Default.Bolt)
-        "36-50" -> Pair("Metabolic & Structural Resilience", Icons.Default.TrendingUp)
-        "51-65" -> Pair("Osteogenic Loading & Joint Longevity", Icons.Default.HealthAndSafety)
-        "66+" -> Pair("Vitality, Balance & Fracture Prevention", Icons.Default.Shield)
-        else -> Pair("Targeted bone density & recovery pacing", Icons.Default.Person)
+        // Say what the app actually changes (RoutineGenerator: age > 55 => longer rests, RPE 6-7).
+        "18–35", "36–50" -> Pair("Standard rest times, effort 7–8 out of 10", Icons.Default.Bolt)
+        "51–65" -> Pair("Longer rests, effort 6–7 out of 10 once you're over 55", Icons.Default.HealthAndSafety)
+        "66+" -> Pair("Longer rests, effort 6–7 out of 10", Icons.Default.Shield)
+        else -> Pair("", Icons.Default.Person)
     }
 }
 
@@ -802,7 +783,8 @@ private fun OnboardingSummaryPage(
     selectedGoals: Set<String>,
     experienceLevel: String,
     ageGroup: String,
-    age: Int
+    age: Int,
+    onEditStep: (Int) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -818,7 +800,7 @@ private fun OnboardingSummaryPage(
             modifier = Modifier.padding(bottom = 16.dp)
         ) {
             Text(
-                text = "PROFILE READY",
+                text = "LAST STEP",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF006C4C),
@@ -827,7 +809,7 @@ private fun OnboardingSummaryPage(
         }
 
         Text(
-            text = "Your Personalized Strength Plan is Ready",
+            text = "Check your answers",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -836,7 +818,7 @@ private fun OnboardingSummaryPage(
         )
 
         Text(
-            text = "Here is your starting setup. You can adjust your goals, weights, and routine preferences anytime in your Profile.",
+            text = "Tap any answer to change it. You can also edit these later in Profile.",
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -855,22 +837,29 @@ private fun OnboardingSummaryPage(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 SummaryRow(
-                    label = "Age Group",
+                    label = "Age",
                     value = "$ageGroup years",
-                    icon = Icons.Default.Person
+                    icon = Icons.Default.Person,
+                    onEdit = { onEditStep(3) }
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SummaryRow(
-                    label = "Experience Level",
+                    label = "Experience",
                     value = experienceLevel,
-                    icon = Icons.Default.TrendingUp
+                    icon = Icons.Default.TrendingUp,
+                    onEdit = { onEditStep(2) }
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                Column {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClickLabel = "Change goals") { onEditStep(1) }
+                ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(imageVector = Icons.Default.FitnessCenter, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = "Primary Goals (${selectedGoals.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text(text = "Goals (${selectedGoals.size})", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text(text = "Change", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     selectedGoals.forEach { goal ->
@@ -891,10 +880,14 @@ private fun OnboardingSummaryPage(
 private fun SummaryRow(
     label: String,
     value: String,
-    icon: ImageVector
+    icon: ImageVector,
+    onEdit: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(onClickLabel = "Change ${label.lowercase()}", onClick = onEdit),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -908,6 +901,7 @@ private fun SummaryRow(
             Text(text = label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(text = value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
         }
+        Text(text = "Change", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
     }
 }
 
