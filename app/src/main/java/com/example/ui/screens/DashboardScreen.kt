@@ -1939,8 +1939,18 @@ fun calculateWeeklyFrequencyData(
 
     val result = mutableListOf<WeeklyFrequencyDataPoint>()
 
-    // Generate past 8 calendar weeks including current week
-    for (i in 7 downTo 0) {
+    // Up to 8 calendar weeks including the current one, but never weeks before the user's first
+    // logged session: weeks before they started are not "missed" weeks.
+    val firstSessionMillis = sessions.minOfOrNull { it.dateTimestamp }
+    val weeksSinceStart = if (firstSessionMillis == null) 0 else {
+        val startCal = Calendar.getInstance().apply {
+            timeInMillis = firstSessionMillis
+            set(Calendar.DAY_OF_WEEK, firstDayOfWeek)
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }
+        ((System.currentTimeMillis() - startCal.timeInMillis) / (7L * 24 * 60 * 60 * 1000)).toInt()
+    }
+    for (i in minOf(7, weeksSinceStart) downTo 0) {
         val weekCal = Calendar.getInstance().apply {
             add(Calendar.WEEK_OF_YEAR, -i)
         }
@@ -1997,7 +2007,7 @@ fun calculateBoneDensityTrends(
                     name.contains("row") || name.contains("clean")
 
             val weightFactor = if (isAxialCompound) 1.5f else 1.0f
-            val setVolume = set.weightLbs * set.repsCompleted * weightFactor
+            val setVolume = com.example.data.StrengthMath.setVolume(set) * weightFactor
             axialVolume += setVolume
             if (isAxialCompound) compoundSetCount++
             if (set.rpeActual > 0) { totalRpe += set.rpeActual; ratedCount++ }

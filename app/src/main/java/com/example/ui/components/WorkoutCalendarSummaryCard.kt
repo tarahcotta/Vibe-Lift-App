@@ -464,7 +464,28 @@ fun WorkoutCalendarSummaryCard(
                             val isScheduledDay = (dayOfWeek == Calendar.MONDAY || dayOfWeek == Calendar.WEDNESDAY || dayOfWeek == Calendar.FRIDAY)
 
                             if (isScheduledDay && routines.isNotEmpty()) {
-                                val routineIndex = (dayNum % routines.size)
+                                // Follow the user's own history: the next routine after the last one they logged,
+                                // advanced by one for each scheduled day between today and the selected day.
+                                val lastSession = sessions.maxByOrNull { it.dateTimestamp }
+                                val lastIndex = lastSession?.let { s -> routines.indexOfFirst { it.dayName == s.routineDayTitle } } ?: -1
+                                val trainedToday = lastSession?.let { s ->
+                                    val c = Calendar.getInstance().apply { timeInMillis = s.dateTimestamp }
+                                    c.get(Calendar.YEAR) == todayCal.get(Calendar.YEAR) && c.get(Calendar.DAY_OF_YEAR) == todayCal.get(Calendar.DAY_OF_YEAR)
+                                } ?: false
+                                var scheduledDaysBefore = 0
+                                val walker = (todayCal.clone() as Calendar).apply {
+                                    if (trainedToday) add(Calendar.DAY_OF_MONTH, 1)
+                                    set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+                                }
+                                val selectedStart = (selectedCal.clone() as Calendar).apply {
+                                    set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+                                }
+                                while (walker.before(selectedStart)) {
+                                    val dow = walker.get(Calendar.DAY_OF_WEEK)
+                                    if (dow == Calendar.MONDAY || dow == Calendar.WEDNESDAY || dow == Calendar.FRIDAY) scheduledDaysBefore++
+                                    walker.add(Calendar.DAY_OF_MONTH, 1)
+                                }
+                                val routineIndex = Math.floorMod(lastIndex + 1 + scheduledDaysBefore, routines.size)
                                 val assignedRoutine = routines[routineIndex]
 
                                 Row(

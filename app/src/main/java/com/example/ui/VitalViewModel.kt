@@ -162,7 +162,8 @@ class VitalViewModel(application: Application) : AndroidViewModel(application) {
         )
 
         personalBests = repository.allLoggedSets.map { sets ->
-            sets.groupBy { it.exerciseName }
+            sets.filterNot { com.example.data.StrengthMath.isWarmup(it) }
+                .groupBy { it.exerciseName }
                 .mapValues { entry -> entry.value.maxOfOrNull { it.weightLbs } ?: 0f }
         }.stateIn(
             scope = viewModelScope,
@@ -172,7 +173,7 @@ class VitalViewModel(application: Application) : AndroidViewModel(application) {
 
         progressiveOverloadList = repository.allLoggedSets.map { sets: List<LoggedSetEntity> ->
             val resultList = mutableListOf<ProgressiveOverloadInfo>()
-            val groupedByExercise: Map<String, List<LoggedSetEntity>> = sets.groupBy { it.exerciseName }
+            val groupedByExercise: Map<String, List<LoggedSetEntity>> = sets.filterNot { com.example.data.StrengthMath.isWarmup(it) }.groupBy { it.exerciseName }
             for ((exerciseName, setList) in groupedByExercise) {
                 var maxWeight = 0f
                 var totalRpe = 0
@@ -301,7 +302,7 @@ class VitalViewModel(application: Application) : AndroidViewModel(application) {
         durationSeconds: Long = 0L
     ) {
         viewModelScope.launch {
-            val totalVolume = sets.sumOf { (it.weightLbs * it.repsCompleted).toDouble() }.toFloat()
+            val totalVolume = sets.sumOf { com.example.data.StrengthMath.setVolume(it).toDouble() }.toFloat()
             val session = LoggedWorkoutSessionEntity(
                 routineDayTitle = routineDayTitle,
                 dateTimestamp = System.currentTimeMillis(),

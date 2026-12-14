@@ -893,7 +893,7 @@ fun ActivitySessionCard(
                     } else {
                         val groupedByExercise = remember(sets) { sets.groupBy { it.exerciseName } }
                         groupedByExercise.forEach { (exerciseName, exerciseSets) ->
-                            val exVolume = exerciseSets.sumOf { (it.weightLbs * it.repsCompleted).toDouble() }.toInt()
+                            val exVolume = exerciseSets.sumOf { com.example.data.StrengthMath.setVolume(it).toDouble() }.toInt()
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()

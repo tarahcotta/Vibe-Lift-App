@@ -132,15 +132,13 @@ fun WeightProgressionVicoChartCard(
                         sets.maxOfOrNull { it.weightLbs } ?: 0f
                     }
                     ProgressionMetric.ESTIMATED_1RM -> {
-                        // Brzycki Formula: Weight / (1.0278 - (0.0278 * Reps))
-                        sets.map { set ->
-                            if (set.repsCompleted > 0) {
-                                set.weightLbs / (1.0278f - (0.0278f * set.repsCompleted))
-                            } else 0f
+                        // Same Epley estimate the logger shows; warm-ups and timed work excluded
+                        sets.filterNot { com.example.data.StrengthMath.isWarmup(it) }.mapNotNull { set ->
+                            com.example.data.StrengthMath.estimatedOneRepMax(set.exerciseName, set.weightLbs, set.repsCompleted)
                         }.maxOrNull() ?: 0f
                     }
                     ProgressionMetric.VOLUME_LOAD -> {
-                        sets.sumOf { (it.weightLbs * it.repsCompleted).toDouble() }.toFloat()
+                        sets.sumOf { com.example.data.StrengthMath.setVolume(it).toDouble() }.toFloat()
                     }
                 }
 

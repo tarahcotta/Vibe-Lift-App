@@ -160,6 +160,7 @@ data class ExerciseLogState(
     val primaryGoal: String,
     val coachingCues: String,
     val sets: MutableList<SetLogInput> = mutableStateListOf(),
+    val prescribedRestSeconds: Int? = null,
     var formNotes: String = ""
 )
 
@@ -271,7 +272,9 @@ fun ActiveLoggerScreen(
                     exerciseName = ex.exerciseName,
                     primaryGoal = ex.primaryGoal,
                     coachingCues = ex.coachingCues,
-                    sets = setInputs
+                    sets = setInputs,
+                    // "90-120s" -> 90: the rest the plan prescribed is the default countdown
+                    prescribedRestSeconds = Regex("""\d+""").find(ex.restPeriod)?.value?.toIntOrNull()
                 )
             )
         }
@@ -280,6 +283,10 @@ fun ActiveLoggerScreen(
     var overallFeel by remember { mutableStateOf("") }
     var notesText by remember { mutableStateOf("") }
     var showCompletionDialog by remember { mutableStateOf(false) }
+    var summarySetCount by remember { mutableStateOf(0) }
+    var summaryVolume by remember { mutableStateOf(0) }
+    var summaryAvgRpe by remember { mutableStateOf<Float?>(null) }
+    var summaryMinutes by remember { mutableStateOf(1L) }
     var showIncompleteSetsWarning by remember { mutableStateOf(false) }
     var showRpeInfoDialog by remember { mutableStateOf(false) }
     var activeFormDemoExercise by remember { mutableStateOf<String?>(null) }
@@ -367,7 +374,8 @@ fun ActiveLoggerScreen(
         VitalHapticFeedback.exerciseComplete(context, haptic)
         val allLoggedSets = mutableListOf<LoggedSetEntity>()
         exerciseLogs.forEach { log ->
-            log.sets.forEach { setInput ->
+            // Only sets the user marked done are logged; untouched prescribed sets are not data
+            log.sets.filter { it.isCompleted }.forEach { setInput ->
                 val w = setInput.weightText.toFloatOrNull() ?: 0f
                 val r = setInput.repsText.toIntOrNull() ?: 0
                 allLoggedSets.add(
@@ -396,6 +404,11 @@ fun ActiveLoggerScreen(
         }.trim()
 
         val finalDurationSeconds = maxOf(60L, elapsedSeconds)
+        // Snapshot the summary before saving: the logger state can reset once the session is stored
+        summarySetCount = allLoggedSets.size
+        summaryVolume = allLoggedSets.sumOf { com.example.data.StrengthMath.setVolume(it).toDouble() }.toInt()
+        summaryAvgRpe = com.example.data.StrengthMath.averageRatedRpe(allLoggedSets)
+        summaryMinutes = (elapsedSeconds / 60).coerceAtLeast(1)
         onSaveSession(routineTitle, allLoggedSets, overallFeel.ifBlank { "Not rated" }, combinedNotes, finalDurationSeconds)
         showCompletionDialog = true
     }
@@ -1072,13 +1085,7 @@ fun ActiveLoggerScreen(
                                                     if (!setInput.isCompleted) {
                                                         VitalHapticFeedback.exerciseComplete(context, haptic)
                                                         setInput.isCompleted = true
-                                                        logState.sets.forEachIndexed { i, s ->
-                                                            if (i > setIndex && !s.isCompleted) {
-                                                                s.weightText = setInput.weightText
-                                                                s.repsText = setInput.repsText
-                                                            }
-                                                        }
-                                                        val calculatedRest = when {
+                                                        val calculatedRest = logState.prescribedRestSeconds ?: when {
                                                             setInput.rpe >= 9 -> 120
                                                             setInput.rpe in 1..7 -> 60
                                                             else -> 90 // RPE 8 or not rated
@@ -1086,12 +1093,12 @@ fun ActiveLoggerScreen(
                                                         startRestTimer(calculatedRest, logState.exerciseName)
                                                         val currentWeight = setInput.weightText.toFloatOrNull() ?: 0f
                                                         val currentReps = setInput.repsText.toIntOrNull() ?: 0
-                                                        val setVolume = (currentWeight * currentReps).toInt()
 
-                                                        // Propagate weight & reps forward to next uncompleted sets so user doesn't have to re-type
-                                                        for (nextIdx in (setIndex + 1) until logState.sets.size) {
+                                                        // Propagate weight & reps forward to next uncompleted working sets so user doesn't have to re-type.
+                                                        // A warm-up set never overwrites working sets.
+                                                        if (setInput.jointFeel != "Warmup") for (nextIdx in (setIndex + 1) until logState.sets.size) {
                                                             val nextSet = logState.sets[nextIdx]
-                                                            if (!nextSet.isCompleted) {
+                                                            if (!nextSet.isCompleted && nextSet.jointFeel != "Warmup") {
                                                                 nextSet.weightText = setInput.weightText
                                                                 nextSet.repsText = setInput.repsText
                                                             }
@@ -1222,7 +1229,7 @@ fun ActiveLoggerScreen(
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 Text(
-                                                    text = "Reps",
+                                                    text = if (com.example.data.StrengthMath.isTimedExercise(logState.exerciseName)) "Seconds" else "Reps",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     fontWeight = FontWeight.Medium
@@ -1412,9 +1419,7 @@ fun ActiveLoggerScreen(
                                      // Estimated 1RM Calculation (Epley Formula)
                                      val w = setInput.weightText.toFloatOrNull() ?: 0f
                                      val r = setInput.repsText.toIntOrNull() ?: 0
-                                     val est1RM = if (w > 0f && r > 0) {
-                                         if (r == 1) w.toInt() else (w * (1f + (r.toFloat() / 30f))).toInt()
-                                     } else 0
+                                     val est1RM = com.example.data.StrengthMath.estimatedOneRepMax(logState.exerciseName, w, r)?.toInt() ?: 0
 
                                      if (est1RM > 0) {
                                          Spacer(modifier = Modifier.height(8.dp))
@@ -2057,16 +2062,15 @@ fun ActiveLoggerScreen(
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("Duration", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        val mins = (elapsedSeconds / 60).coerceAtLeast(1)
-                        Text("${mins}m", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Text("${summaryMinutes}m", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("Sets", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("$totalCompletedSets", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("$summarySetCount", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("Intensity", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text("8.2", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("Avg effort", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(summaryAvgRpe?.let { "RPE $it" } ?: "Not rated", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     }
                 }
                 
