@@ -895,7 +895,7 @@ fun ActiveLoggerScreen(
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
+                                        maxLines = 2, // names like "Romanian Deadlift (RDL)" were cut off
                                         overflow = TextOverflow.Ellipsis,
                                         lineHeight = 20.sp,
                                         modifier = Modifier.weight(1f)
@@ -1123,12 +1123,19 @@ fun ActiveLoggerScreen(
                                                     .size(52.dp)
                                                     .testTag("set_complete_button_${exIndex}_$setIndex")
                                             ) {
-                                                Icon(
-                                                    imageVector = if (setInput.isCompleted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                                                    contentDescription = if (setInput.isCompleted) "Set Completed" else "Mark Set Complete",
-                                                    tint = if (setInput.isCompleted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.size(28.dp)
-                                                )
+                                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                                    Icon(
+                                                        imageVector = if (setInput.isCompleted) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                                                        contentDescription = if (setInput.isCompleted) "Set ${setInput.setNumber} done. Tap to undo" else "Mark set ${setInput.setNumber} done",
+                                                        tint = if (setInput.isCompleted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        modifier = Modifier.size(24.dp)
+                                                    )
+                                                    Text(
+                                                        text = "Done",
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = if (setInput.isCompleted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
                                             }
 
                                             // Delete Set Button
@@ -1300,13 +1307,13 @@ fun ActiveLoggerScreen(
                                         val jointBorder = when (setInput.jointFeel) {
                                             "", "Warmup" -> MaterialTheme.colorScheme.outline
                                             "Comfortable" -> MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
-                                            "Mild Tension" -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f)
+                                            "Mild Tension" -> MaterialTheme.colorScheme.error.copy(alpha = 0.4f)
                                             else -> MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
                                         }
                                         val jointFg = when (setInput.jointFeel) {
                                             "", "Warmup" -> MaterialTheme.colorScheme.onSurfaceVariant
                                             "Comfortable" -> MaterialTheme.colorScheme.primary
-                                            "Mild Tension" -> MaterialTheme.colorScheme.secondary
+                                            "Mild Tension" -> MaterialTheme.colorScheme.onSurface
                                             else -> MaterialTheme.colorScheme.error
                                         }
                                         val jointIcon = when (setInput.jointFeel) {
@@ -1317,8 +1324,8 @@ fun ActiveLoggerScreen(
                                             "" -> "Rate joints"
                                             "Warmup" -> "Warm-up set"
                                             "Comfortable" -> "Joints: Good"
-                                            "Mild Tension" -> "Joints: Tension"
-                                            else -> "Joints: Strain"
+                                            "Mild Tension" -> "Joints: a bit sore"
+                                            else -> "Joints: painful"
                                         }
 
                                         Surface(
@@ -1750,7 +1757,7 @@ fun ActiveLoggerScreen(
                 ) {
                     Column {
                         Text(
-                            text = "Intensity (RPE)",
+                            text = "How hard was that set?",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold
                         )
@@ -1777,11 +1784,11 @@ fun ActiveLoggerScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 val rpeOptions = listOf(
-                    Triple(6, "RPE 6 · 4+ RIR", "Warmup / speed work. Very low neural fatigue."),
-                    Triple(7, "RPE 7 · 3 RIR", "Crisp velocity. Excellent form threshold for beginners."),
-                    Triple(8, "RPE 8 · 2 RIR", "Optimal Osteogenic Zone · High axial load without breakdown."),
-                    Triple(9, "RPE 9 · 1 RIR", "Near failure. 1 grinding rep left in reserve."),
-                    Triple(10, "RPE 10 · 0 RIR", "Absolute max limit. Zero reps remaining.")
+                    Triple(6, "6 · 4 or more reps left", "Comfortable. Good for warm-ups."),
+                    Triple(7, "7 · 3 reps left", "Challenging, form stays clean."),
+                    Triple(8, "8 · 2 reps left", "Hard. The last reps slow down."),
+                    Triple(9, "9 · 1 rep left", "Very hard. One more would be a grind."),
+                    Triple(10, "10 · no reps left", "Couldn't do another rep.")
                 )
 
                 rpeOptions.forEach { (valRpe, title, sub) ->
@@ -1796,7 +1803,7 @@ fun ActiveLoggerScreen(
                             },
                         shape = RoundedCornerShape(16.dp),
                         color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        border = if (valRpe == 8) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Row(
@@ -1813,24 +1820,6 @@ fun ActiveLoggerScreen(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                if (valRpe == 8) {
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Surface(
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = MaterialTheme.colorScheme.primary
-                                    ) {
-                                        Text(
-                                            text = "OPTIMAL",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Black,
-                                            color = MaterialTheme.colorScheme.onPrimary,
-                                            softWrap = false,
-                                            maxLines = 1,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                            fontSize = 12.sp
-                                        )
-                                    }
-                                }
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
@@ -1867,7 +1856,7 @@ fun ActiveLoggerScreen(
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("RPE & RIR Explained", fontWeight = FontWeight.Bold)
+                    Text("Rating effort", fontWeight = FontWeight.Bold)
                 }
             },
             text = {
@@ -1882,7 +1871,7 @@ fun ActiveLoggerScreen(
                         color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
                     ) {
                         Text(
-                            text = "RPE (Rate of Perceived Exertion) measures workout intensity. RIR (Reps in Reserve) is how many more clean reps you could complete before failure.",
+                            text = "Effort is scored out of 10 by how many more good reps you could have done. Trainers call this RPE.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.padding(10.dp)
@@ -1890,13 +1879,13 @@ fun ActiveLoggerScreen(
                     }
 
                     Text(
-                        text = "Why RPE 7–8 for Bone Density?",
+                        text = "Which number to aim for",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Clinical research shows that loading bones at 70–85% 1RM (RPE 7–8, 2–3 reps in reserve) creates peak osteogenic mechanotransduction while protecting spinal and joint integrity.",
+                        text = "Your plan shows a target for each exercise, usually 6–7 or 7–8. Hard but not all-out sets build strength without wrecking your form. If you hit 9 or 10, use a little less weight next time.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1904,16 +1893,16 @@ fun ActiveLoggerScreen(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
 
                     Text(
-                        text = "Intensity Scale Quick Reference:",
+                        text = "The scale",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold
                     )
                     listOf(
-                        "RPE 6 (4+ RIR)" to "Light warmup. Weight moves briskly.",
-                        "RPE 7 (3 RIR)" to "Moderate load. Bar speed is crisp.",
-                        "RPE 8 (2 RIR)" to "Ideal Working Zone. 2 reps left in reserve.",
-                        "RPE 9 (1 RIR)" to "Near maximal effort. 1 grinding rep left.",
-                        "RPE 10 (0 RIR)" to "Absolute failure. No more reps possible."
+                        "6" to "4 or more reps left. Comfortable.",
+                        "7" to "3 reps left. Challenging, form stays clean.",
+                        "8" to "2 reps left. Hard.",
+                        "9" to "1 rep left. Very hard.",
+                        "10" to "No reps left."
                     ).forEach { (scale, desc) ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -2074,7 +2063,7 @@ fun ActiveLoggerScreen(
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("Avg effort", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(summaryAvgRpe?.let { "RPE $it" } ?: "Not rated", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text(summaryAvgRpe?.let { "$it/10" } ?: "Not rated", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     }
                 }
                 
@@ -2411,13 +2400,19 @@ fun CompactGymStepper(
                     text = valueText.ifEmpty { "0" },
                     style = TelemetryNumeralStyle,
                     color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    // Below ~200dp wide the numeral wrapped onto two lines and pushed the label out
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip
                 )
                 Text(
                     text = label.uppercase(),
                     style = com.example.ui.theme.TelemetryBadgeStyle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    fontSize = 12.sp
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

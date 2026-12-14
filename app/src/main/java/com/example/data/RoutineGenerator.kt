@@ -125,7 +125,7 @@ object RoutineGenerator {
         val hingeEx = when {
             back -> WorkoutExerciseEntity(0, 0, "Trap Bar / Dumbbell RDL", "Bone Density (Hip/Spine)", 3, "8-10 reps", adjustRest("120s", restMult), intensity, "Push hips back like closing a door with glutes. Keep weights tight to shins.", 1)
             equipment.contains("Barbell", ignoreCase = true) -> WorkoutExerciseEntity(0, 0, "Barbell Conventional Deadlift", "Bone Density & Posterior Chain", 3, "5-8 reps", adjustRest("120s", restMult), intensity, "Prime movement for spinal and pelvic bone density. Lock lats, drive heels.", 1)
-            else -> WorkoutExerciseEntity(0, 0, "Heavy Romanian Deadlift (RDL)", "Bone Density (Femur/Hip)", 3, "8-10 reps", adjustRest("90s", restMult), intensity, "Soft knee bend, push hips back, stretch hamstrings, squeeze glutes to stand.", 1)
+            else -> WorkoutExerciseEntity(0, 0, "Romanian Deadlift (RDL)", "Bone Density (Femur/Hip)", 3, "8-10 reps", adjustRest("90s", restMult), intensity, "Soft knee bend, push hips back, stretch hamstrings, squeeze glutes to stand.", 1)
         }
         exercises.add(hingeEx)
 

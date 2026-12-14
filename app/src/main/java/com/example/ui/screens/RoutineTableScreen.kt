@@ -261,7 +261,8 @@ fun RoutineTableScreen(
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                          Text(
-                                            text = "Plan: 3-4 Sets · Bone & Muscle Strengthening",
+                                            // Was a hard-coded "Plan: 3-4 Sets" that contradicted the 3 sets per card
+                                            text = "${exercises.size} exercises · ${exercises.sumOf { it.sets }} sets",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.primary,
                                             fontWeight = FontWeight.SemiBold
@@ -269,23 +270,6 @@ fun RoutineTableScreen(
                                     }
                                 }
 
-                                Spacer(modifier = Modifier.width(8.dp))
-
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-                                ) {
-                                    Text(
-                                        text = "STRENGTH FOCUS",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        letterSpacing = 0.5.sp,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                    )
-                                }
                             }
 
                             Spacer(modifier = Modifier.height(12.dp))
@@ -519,10 +503,10 @@ fun RoutineTableScreen(
                                             if (altName != null) {
                                                 Spacer(modifier = Modifier.width(VitalSpacing.xxxl))
                                                 Text(
-                                                    text = "Alternative: $altName",
+                                                    text = "Also called $altName",
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
-                                                    maxLines = 1,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 2,
                                                     overflow = TextOverflow.Ellipsis,
                                                     modifier = Modifier.weight(1f)
                                                 )
@@ -561,7 +545,8 @@ fun RoutineTableScreen(
                                                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
                                             ) {
                                                 Text(
-                                                    text = ex.rpe,
+                                                    // "RPE 6-7" -> "Effort 6–7/10": same number, no jargon
+                                                    text = ex.rpe.replace("RPE", "Effort").replace("-", "–").trim() + "/10",
                                                     style = MaterialTheme.typography.labelMedium,
                                                     fontWeight = FontWeight.Bold,
                                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -572,12 +557,7 @@ fun RoutineTableScreen(
                                             // Rest Interval (Interactive)
                                             Surface(
                                                 shape = VitalShapes.Small,
-                                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f),
-                                                modifier = Modifier.clickable {
-                                                    activeTimerExerciseName = ex.exerciseName
-                                                    activeTimerInitialSeconds = parseRestPeriodToSeconds(ex.restPeriod)
-                                                    isTimerActive = true
-                                                }
+                                                color = MaterialTheme.colorScheme.surfaceVariant
                                             ) {
                                                 Row(
                                                     modifier = Modifier.padding(horizontal = VitalSpacing.sm, vertical = VitalSpacing.xs),
@@ -585,16 +565,16 @@ fun RoutineTableScreen(
                                                 ) {
                                                     Icon(
                                                         imageVector = Icons.Default.Timer,
-                                                        contentDescription = "Start Rest Timer",
-                                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                        contentDescription = null,
+                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                                         modifier = Modifier.size(12.dp)
                                                     )
                                                     Spacer(modifier = Modifier.width(VitalSpacing.xs))
                                                     Text(
-                                                        text = ex.restPeriod,
+                                                        text = "Rest ${ex.restPeriod}",
                                                         style = MaterialTheme.typography.labelMedium,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                                     )
                                                 }
                                             }
@@ -667,39 +647,17 @@ fun RoutineTableScreen(
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Default.SmartDisplay,
-                                                    contentDescription = "Watch Exercise Video",
+                                                    contentDescription = null,
                                                     modifier = Modifier.size(16.dp)
                                                 )
                                                 Spacer(modifier = Modifier.width(VitalSpacing.xs))
                                                 Text(
-                                                    text = "Exercise Video",
+                                                    text = "Watch how",
                                                     style = MaterialTheme.typography.labelMedium,
                                                     fontWeight = FontWeight.Bold
                                                 )
                                             }
 
-                                            OutlinedButton(
-                                                onClick = {
-                                                    activeTimerExerciseName = ex.exerciseName
-                                                    activeTimerInitialSeconds = parseRestPeriodToSeconds(ex.restPeriod)
-                                                    isTimerActive = true
-                                                },
-                                                shape = VitalShapes.Medium,
-                                                modifier = Modifier.weight(1f),
-                                                contentPadding = PaddingValues(horizontal = VitalSpacing.md, vertical = VitalSpacing.sm)
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Timer,
-                                                    contentDescription = "Rest Interval Timer",
-                                                    modifier = Modifier.size(16.dp)
-                                                )
-                                                Spacer(modifier = Modifier.width(VitalSpacing.xs))
-                                                Text(
-                                                    text = "Rest Timer",
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    fontWeight = FontWeight.Bold
-                                                )
-                                            }
                                         }
 
                                         Spacer(modifier = Modifier.height(VitalSpacing.sm))
@@ -834,17 +792,8 @@ fun RoutineTableScreen(
         }
     }
 
-        // Floating Interactive Rest Timer Bar (Anchored above sticky bottom)
-        FloatingRestTimerBar(
-            exerciseName = activeTimerExerciseName ?: "Rest Interval",
-            initialSeconds = activeTimerInitialSeconds,
-            isActive = isTimerActive,
-            onDismiss = { isTimerActive = false },
-            modifier = Modifier.align(Alignment.BottomCenter)
-        )
-
         // Sticky Bottom Action (Full-width Material 3 Surface with shadow elevation)
-        if (!isTimerActive && activeRoutine != null) {
+        if (activeRoutine != null) {
             Surface(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
