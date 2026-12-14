@@ -273,7 +273,7 @@ fun ProgressAnalyticsScreen(
                             Icon(Icons.Default.Timeline, contentDescription = "Strength Analytics", modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                "Strength Charts",
+                                "Strength",
                                 fontWeight = if (selectedTab == 0) FontWeight.Bold else FontWeight.Medium,
                                 style = MaterialTheme.typography.titleSmall
                             )
@@ -292,7 +292,7 @@ fun ProgressAnalyticsScreen(
                             Icon(Icons.Default.PhotoCamera, contentDescription = "Progress Photos", modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                "Progress Photos",
+                                "Photos",
                                 fontWeight = if (selectedTab == 1) FontWeight.Bold else FontWeight.Medium,
                                 style = MaterialTheme.typography.titleSmall
                             )
@@ -330,46 +330,6 @@ fun ProgressAnalyticsScreen(
                         .verticalScroll(scrollState)
                         .padding(16.dp)
                 ) {
-                // Top Header
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Row(
-                        modifier = Modifier.padding(20.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Timeline,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimary
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column {
-                            Text(
-                                text = "Analytics",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                            Text(
-                                text = "Track your strength progress and consistency over time.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                            )
-                        }
-                    }
-                }
-
         Spacer(modifier = Modifier.height(18.dp))
 
         WeeklyWorkoutStatsCard(sessions = sessions)
@@ -408,10 +368,10 @@ fun ProgressAnalyticsScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text("Lifetime Load", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Total lifted", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(modifier = Modifier.height(4.dp))
                     Text("${totalVolumeAllTime} lbs", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                    Text("Mechanical volume", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Weight × reps, all sets", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -428,7 +388,7 @@ fun ProgressAnalyticsScreen(
 
         // Visual Volume Bar & Area Progress Chart
         Text(
-            text = "Load-Bearing Exercise Volume Over Time",
+            text = "Weight lifted per workout",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
@@ -451,7 +411,7 @@ fun ProgressAnalyticsScreen(
 
         // History Log List
         Text(
-            text = "Completed Sessions History",
+            text = "Recent workouts",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface

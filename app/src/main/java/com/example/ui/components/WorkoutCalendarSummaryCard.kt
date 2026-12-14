@@ -65,7 +65,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.LoggedWorkoutSessionEntity
 import com.example.data.WorkoutRoutineEntity
-import com.example.ui.theme.BoneDensityGold
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -401,7 +400,7 @@ fun WorkoutCalendarSummaryCard(
                                     Icon(
                                         imageVector = Icons.Default.CheckCircle,
                                         contentDescription = null,
-                                        tint = BoneDensityGold,
+                                        tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
@@ -582,14 +581,14 @@ fun CalendarDayCell(
     modifier: Modifier = Modifier
 ) {
     val backgroundColor = when {
-        isCompleted -> BoneDensityGold.copy(alpha = 0.85f)
+        isCompleted -> MaterialTheme.colorScheme.primary
         isToday -> MaterialTheme.colorScheme.primaryContainer
         isSelected -> MaterialTheme.colorScheme.surfaceVariant
         else -> Color.Transparent
     }
 
     val textColor = when {
-        isCompleted -> Color.Black
+        isCompleted -> MaterialTheme.colorScheme.onPrimary
         isToday -> MaterialTheme.colorScheme.onPrimaryContainer
         else -> MaterialTheme.colorScheme.onSurface
     }
@@ -624,7 +623,7 @@ fun CalendarDayCell(
                 Icon(
                     imageVector = Icons.Default.CheckCircle,
                     contentDescription = "Completed",
-                    tint = Color.Black,
+                    tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(10.dp)
                 )
             } else if (isScheduled) {

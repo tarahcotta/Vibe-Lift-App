@@ -19,6 +19,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Today
+import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -50,6 +52,8 @@ import androidx.compose.material.icons.filled.SettingsBrightness
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Today
+import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -100,7 +104,6 @@ import com.example.ui.screens.ProgressAnalyticsScreen
 import com.example.ui.screens.RecentActivitySummaryScreen
 import com.example.ui.screens.RoutineTableScreen
 
-import com.example.ui.screens.ToolsScreen
 import com.example.ui.screens.ProgressPhotosScreen
 
 enum class NavDestination(
@@ -109,17 +112,16 @@ enum class NavDestination(
     val selectedIcon: androidx.compose.ui.graphics.vector.ImageVector,
     val unselectedIcon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
-    HOME("home", "Dashboard", Icons.Filled.Home, Icons.Outlined.Home),
+    HOME("home", "Today", Icons.Filled.Today, Icons.Outlined.Today),
     CALENDAR("calendar", "Calendar", Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth),
-    LIBRARY("library", "Exercises", Icons.AutoMirrored.Filled.MenuBook, Icons.AutoMirrored.Outlined.MenuBook),
+    LIBRARY("library", "Library", Icons.AutoMirrored.Filled.MenuBook, Icons.AutoMirrored.Outlined.MenuBook),
     ACTIVITY("activity", "Activity", Icons.Filled.History, Icons.Outlined.History),
     TABLE("table", "Plan", Icons.Filled.EventNote, Icons.Outlined.EventNote),
     LOGGER("logger", "Workout", Icons.Filled.PlayCircleFilled, Icons.Outlined.PlayCircle),
-    PROGRESS("progress", "Analytics", Icons.Filled.Timeline, Icons.Outlined.Timeline),
+    PROGRESS("progress", "Progress", Icons.Filled.Timeline, Icons.Outlined.Timeline),
     PLATE_CALC("plate_calc", "Plate Calc", Icons.Filled.Calculate, Icons.Outlined.Calculate),
-    GUIDE("guide", "Science Guide", Icons.Filled.HealthAndSafety, Icons.Outlined.HealthAndSafety),
+    GUIDE("guide", "Bone health guide", Icons.Filled.HealthAndSafety, Icons.Outlined.HealthAndSafety),
     PHOTOS("photos", "Photos", Icons.Filled.PhotoLibrary, Icons.Filled.PhotoLibrary),
-    TOOLS("tools", "Tools", Icons.Filled.Build, Icons.Outlined.Build),
     ASSESSMENT("assessment", "Training preferences", Icons.AutoMirrored.Filled.Assignment, Icons.AutoMirrored.Outlined.Assignment),
     PROFILE_SETUP("profile_setup", "Profile", Icons.Filled.AccountCircle, Icons.Outlined.AccountCircle)
 }
@@ -133,6 +135,8 @@ fun MainContainer(
 ) {
     var isSessionActive by remember { mutableStateOf(false) }
     var currentDestination by remember { mutableStateOf(NavDestination.HOME) }
+    // Tab the user was on when they opened Profile, so Back returns there.
+    var profileOpenedFrom by remember { mutableStateOf(NavDestination.HOME) }
     var customExercisesForSession by remember { mutableStateOf<List<com.example.data.WorkoutExerciseEntity>>(emptyList()) }
     var showThemeMenu by remember { mutableStateOf(false) }
     var showAuthDialog by remember { mutableStateOf(false) }
@@ -170,18 +174,20 @@ fun MainContainer(
 
     val navItems = listOf(
         NavDestination.HOME,
-        NavDestination.CALENDAR,
         NavDestination.TABLE,
-        NavDestination.TOOLS
+        NavDestination.PROGRESS,
+        NavDestination.LIBRARY
     )
 
     // Wayfinding: every sub-page belongs to one bottom-bar tab. That tab stays selected while the
     // sub-page is open, and Back returns to it. Top-level tabs get no back arrow.
     fun parentTab(destination: NavDestination): NavDestination = when (destination) {
-        NavDestination.HOME, NavDestination.CALENDAR, NavDestination.TABLE, NavDestination.TOOLS -> destination
-        NavDestination.ACTIVITY, NavDestination.PROGRESS, NavDestination.LOGGER -> NavDestination.HOME
-        NavDestination.LIBRARY, NavDestination.PLATE_CALC, NavDestination.GUIDE, NavDestination.PHOTOS,
-        NavDestination.ASSESSMENT, NavDestination.PROFILE_SETUP -> NavDestination.TOOLS
+        NavDestination.HOME, NavDestination.TABLE, NavDestination.PROGRESS, NavDestination.LIBRARY -> destination
+        NavDestination.LOGGER -> NavDestination.HOME
+        NavDestination.ASSESSMENT -> NavDestination.TABLE
+        NavDestination.CALENDAR, NavDestination.ACTIVITY, NavDestination.PHOTOS -> NavDestination.PROGRESS
+        NavDestination.PLATE_CALC, NavDestination.GUIDE -> NavDestination.LIBRARY
+        NavDestination.PROFILE_SETUP -> profileOpenedFrom
     }
     val isTopLevel = currentDestination in navItems
     val parent = parentTab(currentDestination)
@@ -227,18 +233,17 @@ fun MainContainer(
                         Text(
                             text = when (currentDestination) {
                                 NavDestination.HOME -> "Vital Strength"
-                                NavDestination.CALENDAR -> "Training Calendar"
-                                NavDestination.LIBRARY -> "Exercise Library"
-                                NavDestination.ACTIVITY -> "Workout History"
-                                NavDestination.TABLE -> "Workout Plan"
-                                NavDestination.LOGGER -> "Active Workout"
-                                NavDestination.PROGRESS -> "Progress & Analytics"
-                                NavDestination.PLATE_CALC -> "Plate Calculator"
-                                NavDestination.GUIDE -> "Bone Science Guide"
-                                NavDestination.TOOLS -> "Tools"
-                                NavDestination.PHOTOS -> "Progress Photos"
+                                NavDestination.CALENDAR -> "Calendar"
+                                NavDestination.LIBRARY -> "Exercise library"
+                                NavDestination.ACTIVITY -> "Workout history"
+                                NavDestination.TABLE -> "Your plan"
+                                NavDestination.LOGGER -> "Workout"
+                                NavDestination.PROGRESS -> "Progress"
+                                NavDestination.PLATE_CALC -> "Plate calculator"
+                                NavDestination.GUIDE -> "Bone health guide"
+                                NavDestination.PHOTOS -> "Progress photos"
                                 NavDestination.ASSESSMENT -> "Training preferences"
-                                NavDestination.PROFILE_SETUP -> "My Profile"
+                                NavDestination.PROFILE_SETUP -> "Profile"
                             },
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.titleMedium,
@@ -250,72 +255,24 @@ fun MainContainer(
                     }
                 },
                 actions = {
-                    if (currentDestination != NavDestination.LOGGER) {
+                    if (isTopLevel) {
+                        // Profile and settings live behind one account action on every tab root.
+                        // Theme moved to Training preferences; "replay welcome" moved to Profile.
                         IconButton(
-                            onClick = { viewModel.replayOnboarding() },
-                            modifier = Modifier.testTag("onboarding_replay_button")
+                            onClick = {
+                                profileOpenedFrom = currentDestination
+                                currentDestination = NavDestination.PROFILE_SETUP
+                            },
+                            modifier = Modifier.testTag("profile_button")
                         ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Filled.HelpOutline,
-                                contentDescription = "Replay Welcome Guide",
+                                imageVector = Icons.Outlined.AccountCircle,
+                                contentDescription = "Profile and settings",
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
-
-                        Box {
-                            IconButton(
-                                onClick = { showThemeMenu = true },
-                                modifier = Modifier.testTag("theme_toggle_button")
-                            ) {
-                                Icon(
-                                    imageVector = when (themeMode) {
-                                        ThemeMode.LIGHT -> Icons.Default.LightMode
-                                        ThemeMode.DARK -> Icons.Default.DarkMode
-                                        ThemeMode.SYSTEM -> Icons.Default.SettingsBrightness
-                                    },
-                                    contentDescription = "Toggle Theme Mode"
-                                )
-                            }
-
-                            DropdownMenu(
-                                expanded = showThemeMenu,
-                                onDismissRequest = { showThemeMenu = false }
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text("Light Mode") },
-                                    onClick = {
-                                        viewModel.setThemeMode(ThemeMode.LIGHT)
-                                        showThemeMenu = false
-                                    },
-                                    leadingIcon = {
-                                        Icon(Icons.Default.LightMode, contentDescription = null)
-                                    },
-                                    modifier = Modifier.testTag("theme_option_light")
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Dark Mode") },
-                                    onClick = {
-                                        viewModel.setThemeMode(ThemeMode.DARK)
-                                        showThemeMenu = false
-                                    },
-                                    leadingIcon = {
-                                        Icon(Icons.Default.DarkMode, contentDescription = null)
-                                    },
-                                    modifier = Modifier.testTag("theme_option_dark")
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("System Default") },
-                                    onClick = {
-                                        viewModel.setThemeMode(ThemeMode.SYSTEM)
-                                        showThemeMenu = false
-                                    },
-                                    leadingIcon = {
-                                        Icon(Icons.Default.SettingsBrightness, contentDescription = null)
-                                    },
-                                    modifier = Modifier.testTag("theme_option_system")
-                                )
-                            }
-                        }
+                    } else if (currentDestination != NavDestination.LOGGER) {
+                        // Sub-pages: no actions
                     } else {
                         // Special Actions for Logger (e.g. Plate Calc shortcut)
                         IconButton(onClick = { currentDestination = NavDestination.PLATE_CALC }) {
@@ -422,8 +379,15 @@ fun MainContainer(
                     )
                 }
 
-                NavDestination.LIBRARY -> {
+                NavDestination.LIBRARY -> androidx.compose.foundation.layout.Column {
+                    com.example.ui.components.SectionLinks(
+                        links = listOf(
+                            com.example.ui.components.SectionLink("Plate calculator", Icons.Default.Calculate) { currentDestination = NavDestination.PLATE_CALC },
+                            com.example.ui.components.SectionLink("Bone health guide", Icons.Default.HealthAndSafety) { currentDestination = NavDestination.GUIDE }
+                        )
+                    )
                     ExerciseLibraryScreen(
+                        modifier = Modifier.weight(1f),
                         viewModel = viewModel,
                         onSelectExerciseForWorkout = { exercise ->
                             isSessionActive = true
@@ -497,28 +461,14 @@ fun MainContainer(
                             viewModel.logWorkoutSession(title, loggedSets, feel, notes, durationSec)
                             customExercisesForSession = emptyList()
                             
-                            var nextRoutine: WorkoutRoutineEntity? = null
-                            var nextDestination = NavDestination.HOME
-
-                            if (title.contains("Day 1", ignoreCase = true)) {
-                                nextRoutine = routines.find { it.dayName.contains("Day 2", ignoreCase = true) }
-                            } else if (title.contains("Day 2", ignoreCase = true)) {
-                                nextRoutine = routines.find { it.dayName.contains("Day 3", ignoreCase = true) }
-                            }
-
-                            if (nextRoutine != null) {
-                                viewModel.selectRoutine(nextRoutine)
-                                nextDestination = NavDestination.TABLE
-                            }
-
+                            // Back to Today, which now shows the next plan day (wraps after the last day).
+                            val doneIndex = routines.indexOfFirst { it.dayName == title }
+                            val nextRoutine = if (doneIndex >= 0 && routines.size > 1) routines[(doneIndex + 1) % routines.size] else null
+                            currentDestination = NavDestination.HOME
                             coroutineScope.launch {
-                                val message = if (nextRoutine != null) {
-                                    "$title recorded. Preparing ${nextRoutine.dayName}..."
-                                } else {
-                                    "$title recorded!"
-                                }
-                                snackbarHostState.showSnackbar(message)
-                                currentDestination = nextDestination
+                                snackbarHostState.showSnackbar(
+                                    if (nextRoutine != null) "Workout saved. Next up: ${nextRoutine.dayName}" else "Workout saved"
+                                )
                             }
                         },
                         onCancel = { 
@@ -529,8 +479,15 @@ fun MainContainer(
                     )
                 }
 
-                NavDestination.PROGRESS -> {
+                NavDestination.PROGRESS -> androidx.compose.foundation.layout.Column {
+                    com.example.ui.components.SectionLinks(
+                        links = listOf(
+                            com.example.ui.components.SectionLink("Calendar", Icons.Default.CalendarMonth) { currentDestination = NavDestination.CALENDAR },
+                            com.example.ui.components.SectionLink("Workout history", Icons.Default.History) { currentDestination = NavDestination.ACTIVITY }
+                        )
+                    )
                     ProgressAnalyticsScreen(
+                        modifier = Modifier.weight(1f),
                         viewModel = viewModel,
                         sessions = sessions,
                         onDeleteSession = { sessionId ->
@@ -545,20 +502,9 @@ fun MainContainer(
                     )
                 }
 
-                NavDestination.TOOLS -> {
-                    ToolsScreen(
-                        onNavigateToLibrary = { currentDestination = NavDestination.LIBRARY },
-                        onNavigateToPlateCalc = { currentDestination = NavDestination.PLATE_CALC },
-                        onNavigateToGuide = { currentDestination = NavDestination.GUIDE },
-                        onNavigateToPhotos = { currentDestination = NavDestination.PHOTOS },
-                        onNavigateToProfile = { currentDestination = NavDestination.PROFILE_SETUP },
-                        onNavigateToAssessment = { currentDestination = NavDestination.ASSESSMENT }
-                    )
-                }
-
                 NavDestination.PLATE_CALC -> {
                     PlateCalculatorScreen(
-                        onNavigateBack = { currentDestination = NavDestination.TOOLS }
+                        onNavigateBack = { currentDestination = NavDestination.LIBRARY }
                     )
                 }
                 
@@ -592,7 +538,8 @@ fun MainContainer(
                     ProfileSetupScreen(
                         viewModel = viewModel,
                         onOpenAuthDialog = { showAuthDialog = true },
-                        onNavigateBack = { currentDestination = NavDestination.TOOLS },
+                        onNavigateBack = { currentDestination = profileOpenedFrom },
+                        onReplayWelcome = { viewModel.replayOnboarding() },
                         onNavigateToAssessment = { currentDestination = NavDestination.ASSESSMENT }
                     )
                 }
