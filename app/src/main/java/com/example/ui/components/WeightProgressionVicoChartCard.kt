@@ -547,7 +547,7 @@ fun WeightProgressionVicoChartCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics(mergeDescendants = true) {
-                            contentDescription = "Latest record on ${dateFormat.format(Date(latest.dateTimestamp))}: ${latest.exerciseName} at ${latest.weightLbs.toInt()} pounds for ${latest.repsCompleted} reps, RPE ${latest.rpeActual}, joint feel ${latest.jointFeel}"
+                            contentDescription = "Latest record on ${dateFormat.format(Date(latest.dateTimestamp))}: ${latest.exerciseName} at ${latest.weightLbs.toInt()} pounds for ${latest.repsCompleted} reps, RPE ${if (latest.rpeActual > 0) latest.rpeActual else "not rated"}, joint feel ${latest.jointFeel}"
                         }
                 ) {
                     Row(
@@ -577,7 +577,7 @@ fun WeightProgressionVicoChartCard(
                             color = MaterialTheme.colorScheme.surface
                         ) {
                             Text(
-                                text = "RPE ${latest.rpeActual} • ${latest.jointFeel}",
+                                text = "RPE ${if (latest.rpeActual > 0) latest.rpeActual else "–"} • ${latest.jointFeel}",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
@@ -637,7 +637,7 @@ fun WeightProgressionVicoChartCard(
                         Spacer(modifier = Modifier.height(6.dp))
 
                         progressionPoints.forEachIndexed { index, point ->
-                            val pointDesc = "Session ${index + 1} on ${dateFormat.format(Date(point.dateTimestamp))}: ${point.exerciseName}, ${point.weightLbs.toInt()} pounds, ${point.repsCompleted} reps, RPE ${point.rpeActual}, joint condition ${point.jointFeel}"
+                            val pointDesc = "Session ${index + 1} on ${dateFormat.format(Date(point.dateTimestamp))}: ${point.exerciseName}, ${point.weightLbs.toInt()} pounds, ${point.repsCompleted} reps, RPE ${if (point.rpeActual > 0) point.rpeActual else "not rated"}, joint condition ${point.jointFeel}"
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -654,7 +654,7 @@ fun WeightProgressionVicoChartCard(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = "${point.weightLbs.toInt()} lbs × ${point.repsCompleted} (RPE ${point.rpeActual})",
+                                    text = "${point.weightLbs.toInt()} lbs × ${point.repsCompleted} (RPE ${if (point.rpeActual > 0) point.rpeActual else "–"})",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurface

@@ -587,7 +587,7 @@ fun SessionHistoryExpandableItem(
                                 modifier = Modifier.weight(1f)
                             )
                             Text(
-                                text = "${s.weightLbs.toInt()} lbs × ${s.repsCompleted} reps @RPE${s.rpeActual} [${s.jointFeel}]",
+                                text = "${s.weightLbs.toInt()} lbs × ${s.repsCompleted} reps @RPE${if (s.rpeActual > 0) s.rpeActual else "–"} [${s.jointFeel}]",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant

@@ -182,11 +182,12 @@ class VitalViewModel(application: Application) : AndroidViewModel(application) {
                         maxWeight = set.weightLbs
                     }
                 }
-                for (set in recentSets) {
+                val ratedSets = recentSets.filter { it.rpeActual > 0 }
+                for (set in ratedSets) {
                     totalRpe += set.rpeActual
                 }
-                val avgRpe = if (recentSets.isNotEmpty()) totalRpe / recentSets.size else 8
-                val jointFeel = recentSets.firstOrNull()?.jointFeel ?: "Comfortable"
+                val avgRpe = if (ratedSets.isNotEmpty()) totalRpe / ratedSets.size else 8
+                val jointFeel = recentSets.firstOrNull { it.jointFeel != "Not rated" && it.jointFeel != "Warmup" }?.jointFeel ?: "Not rated"
                 val lowerName = exerciseName.lowercase()
                 val isCompound = lowerName.contains("squat") || lowerName.contains("deadlift") ||
                         lowerName.contains("bench") || lowerName.contains("press") ||
@@ -194,9 +195,10 @@ class VitalViewModel(application: Application) : AndroidViewModel(application) {
                         lowerName.contains("lunge") || lowerName.contains("clean") ||
                         lowerName.contains("carry") || lowerName.contains("pull")
 
-                val isReady = isCompound && avgRpe <= 8 && jointFeel != "Joint Strain"
+                val isReady = isCompound && ratedSets.isNotEmpty() && avgRpe <= 8 && jointFeel != "Joint Strain"
                 val reasoning = if (isReady) "RPE $avgRpe & $jointFeel joint feedback: primed for +5 lbs increment"
                 else if (avgRpe >= 9) "High RPE ($avgRpe) - maintain weight to solidify motor patterns"
+                else if (ratedSets.isEmpty()) "Rate effort on your sets to get load suggestions"
                 else "Joint response: $jointFeel - preserve current load"
 
                 resultList.add(

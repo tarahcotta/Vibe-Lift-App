@@ -89,7 +89,7 @@ fun AssessmentScreen(
 
     val selectedJoints = remember(currentProfile) {
         val initial = currentProfile?.jointHistory?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
-            ?: listOf("Knees", "Lower Back")
+            ?: emptyList()
         mutableStateOf(initial.toSet())
     }
 

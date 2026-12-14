@@ -931,7 +931,7 @@ fun ActivitySessionCard(
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
-                                            text = "RPE ${setItem.rpeActual} • ${setItem.jointFeel}",
+                                            text = "RPE ${if (setItem.rpeActual > 0) setItem.rpeActual else "–"} • ${setItem.jointFeel}",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )

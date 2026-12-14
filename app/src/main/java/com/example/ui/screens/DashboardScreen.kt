@@ -1987,6 +1987,7 @@ fun calculateBoneDensityTrends(
         var axialVolume = 0f
         var compoundSetCount = 0
         var totalRpe = 0
+        var ratedCount = 0
 
         for (set in sets) {
             val name = set.exerciseName.lowercase()
@@ -1999,10 +2000,10 @@ fun calculateBoneDensityTrends(
             val setVolume = set.weightLbs * set.repsCompleted * weightFactor
             axialVolume += setVolume
             if (isAxialCompound) compoundSetCount++
-            totalRpe += set.rpeActual
+            if (set.rpeActual > 0) { totalRpe += set.rpeActual; ratedCount++ }
         }
 
-        val avgRpe = if (sets.isNotEmpty()) totalRpe.toFloat() / sets.size.toFloat() else 7.5f
+        val avgRpe = if (ratedCount > 0) totalRpe.toFloat() / ratedCount.toFloat() else 7.5f
 
         // Osteogenic stimulus score combines axial tonnage and intensity factor (RPE / 8.0)
         val rpeMultiplier = (avgRpe / 7.5f).coerceIn(0.8f, 1.4f)

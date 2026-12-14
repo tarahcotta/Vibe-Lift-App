@@ -167,8 +167,8 @@ data class SetLogInput(
     var setNumber: Int,
     var weightText: String,
     var repsText: String,
-    var rpe: Int = 8,
-    var jointFeel: String = "Comfortable",
+    var rpe: Int = 0, // 0 = not rated yet; never assume effort
+    var jointFeel: String = "", // "" = not rated yet; never assume joints feel fine
     var isCompleted: Boolean = false
 )
 
@@ -252,16 +252,8 @@ fun ActiveLoggerScreen(
             
             // Try to get last weight
             val lastSet = viewModel.getLastSetForExercise(ex.exerciseName)
-            val initialWeight = lastSet?.weightLbs?.toInt()?.toString()
-                ?: personalBests[ex.exerciseName]?.let { if (it > 0f) "${it.toInt()}" else null }
-                ?: run {
-                    // Infer baseline load based on strength level
-                    when (userProfile?.strengthLevel) {
-                        "Beginner" -> "15"
-                        "Advanced" -> "45"
-                        else -> "25" // Intermediate or null
-                    }
-                }
+            // Only reuse what the user actually lifted last time; never guess a load
+            val initialWeight = lastSet?.weightLbs?.takeIf { it > 0f }?.toInt()?.toString() ?: ""
             
             for (s in 1..ex.sets) {
                 setInputs.add(
@@ -269,8 +261,8 @@ fun ActiveLoggerScreen(
                         setNumber = s,
                         weightText = initialWeight,
                         repsText = ex.repRange.substringBefore("-").filter { it.isDigit() }.ifEmpty { "8" },
-                        rpe = 8,
-                        jointFeel = "Comfortable"
+                        rpe = 0,
+                        jointFeel = ""
                     )
                 )
             }
@@ -285,7 +277,7 @@ fun ActiveLoggerScreen(
         }
     }
 
-    var overallFeel by remember { mutableStateOf("Strong & Energized") }
+    var overallFeel by remember { mutableStateOf("") }
     var notesText by remember { mutableStateOf("") }
     var showCompletionDialog by remember { mutableStateOf(false) }
     var showIncompleteSetsWarning by remember { mutableStateOf(false) }
@@ -386,7 +378,7 @@ fun ActiveLoggerScreen(
                         weightLbs = w,
                         repsCompleted = r,
                         rpeActual = setInput.rpe,
-                        jointFeel = setInput.jointFeel
+                        jointFeel = setInput.jointFeel.ifBlank { "Not rated" }
                     )
                 )
             }
@@ -404,7 +396,7 @@ fun ActiveLoggerScreen(
         }.trim()
 
         val finalDurationSeconds = maxOf(60L, elapsedSeconds)
-        onSaveSession(routineTitle, allLoggedSets, overallFeel, combinedNotes, finalDurationSeconds)
+        onSaveSession(routineTitle, allLoggedSets, overallFeel.ifBlank { "Not rated" }, combinedNotes, finalDurationSeconds)
         showCompletionDialog = true
     }
 
@@ -1088,8 +1080,8 @@ fun ActiveLoggerScreen(
                                                         }
                                                         val calculatedRest = when {
                                                             setInput.rpe >= 9 -> 120
-                                                            setInput.rpe == 8 -> 90
-                                                            else -> 60
+                                                            setInput.rpe in 1..7 -> 60
+                                                            else -> 90 // RPE 8 or not rated
                                                         }
                                                         startRestTimer(calculatedRest, logState.exerciseName)
                                                         val currentWeight = setInput.weightText.toFloatOrNull() ?: 0f
@@ -1271,6 +1263,7 @@ fun ActiveLoggerScreen(
                                             fontWeight = FontWeight.Medium
                                         )
                                         val rpeDesc = when (setInput.rpe) {
+                                            0 -> "Not rated"
                                             6 -> "Light (4+ in reserve)"
                                             7 -> "Moderate (3 in reserve)"
                                             8 -> "Challenging (2 in reserve)"
@@ -1294,20 +1287,24 @@ fun ActiveLoggerScreen(
                                     ) {
                                         // Joint Feel Selector (Clean Architectural Toggle)
                                         val jointBorder = when (setInput.jointFeel) {
+                                            "", "Warmup" -> MaterialTheme.colorScheme.outline
                                             "Comfortable" -> MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                                             "Mild Tension" -> MaterialTheme.colorScheme.secondary.copy(alpha = 0.6f)
                                             else -> MaterialTheme.colorScheme.error.copy(alpha = 0.7f)
                                         }
                                         val jointFg = when (setInput.jointFeel) {
+                                            "", "Warmup" -> MaterialTheme.colorScheme.onSurfaceVariant
                                             "Comfortable" -> MaterialTheme.colorScheme.primary
                                             "Mild Tension" -> MaterialTheme.colorScheme.secondary
                                             else -> MaterialTheme.colorScheme.error
                                         }
                                         val jointIcon = when (setInput.jointFeel) {
-                                            "Comfortable" -> Icons.Default.Shield
+                                            "", "Warmup", "Comfortable" -> Icons.Default.Shield
                                             else -> Icons.Default.Warning
                                         }
                                         val jointLabel = when (setInput.jointFeel) {
+                                            "" -> "Rate joints"
+                                            "Warmup" -> "Warm-up set"
                                             "Comfortable" -> "Joints: Good"
                                             "Mild Tension" -> "Joints: Tension"
                                             else -> "Joints: Strain"
@@ -1317,8 +1314,9 @@ fun ActiveLoggerScreen(
                                             modifier = Modifier
                                                 .weight(1.1f)
                                                 .height(48.dp)
-                                                .clickable {
+                                                .clickable(enabled = setInput.jointFeel != "Warmup") {
                                                     setInput.jointFeel = when (setInput.jointFeel) {
+                                                        "" -> "Comfortable"
                                                         "Comfortable" -> "Mild Tension"
                                                         "Mild Tension" -> "Joint Strain"
                                                         else -> "Comfortable"
@@ -1472,9 +1470,9 @@ fun ActiveLoggerScreen(
                                         logState.sets.add(
                                             SetLogInput(
                                                 setNumber = logState.sets.size + 1,
-                                                weightText = logState.sets.lastOrNull()?.weightText ?: "25",
-                                                repsText = logState.sets.lastOrNull()?.repsText ?: "8",
-                                                rpe = 8
+                                                weightText = logState.sets.lastOrNull()?.weightText ?: "",
+                                                repsText = logState.sets.lastOrNull()?.repsText ?: "",
+                                                rpe = 0
                                             )
                                         )
                                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -1495,8 +1493,8 @@ fun ActiveLoggerScreen(
                                                     setNumber = logState.sets.size + 1,
                                                     weightText = lastSet.weightText,
                                                     repsText = lastSet.repsText,
-                                                    rpe = lastSet.rpe,
-                                                    jointFeel = lastSet.jointFeel,
+                                                    rpe = 0,
+                                                    jointFeel = "",
                                                     isCompleted = false
                                                 )
                                             )
@@ -2084,7 +2082,7 @@ fun ActiveLoggerScreen(
                             exerciseLogs.forEach { log ->
                                 appendLine("• ${log.exerciseName}:")
                                 log.sets.forEach { set ->
-                                    appendLine("  Set ${set.setNumber}: ${set.weightText} lbs × ${set.repsText} reps (RPE ${set.rpe})")
+                                    appendLine("  Set ${set.setNumber}: ${set.weightText} lbs × ${set.repsText} reps (RPE ${if (set.rpe > 0) set.rpe else "–"})")
                                 }
                             }
                         }
@@ -2228,7 +2226,7 @@ fun ActiveLoggerScreen(
                                 setNumber = idx + 1,
                                 weightText = step.targetWeightLbs.toInt().toString(),
                                 repsText = step.recommendedReps.toString(),
-                                rpe = 5 + idx,
+                                rpe = 0,
                                 jointFeel = "Warmup",
                                 isCompleted = false
                             )
