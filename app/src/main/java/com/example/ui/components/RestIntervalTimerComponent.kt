@@ -438,7 +438,7 @@ fun RestIntervalTimerModalSheetContent(
         )
         val presetListRow2 = listOf(
             Triple(120, "2 min", "Strength"),
-            Triple(180, "3 min", "Heavy Axial"),
+            Triple(180, "3 min", "Heavy sets"),
             Triple(240, "4 min", "Max Effort")
         )
 
