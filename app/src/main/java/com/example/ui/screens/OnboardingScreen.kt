@@ -225,17 +225,19 @@ fun OnboardingScreen(
                         ) {
                             Text(
                                 text = when (pagerState.currentPage) {
-                                    4 -> "Start My Strength Journey"
-                                    0 -> "Let's Get Started"
-                                    else -> "Next Step"
+                                    4 -> "Build my plan"
+                                    0 -> "Get started"
+                                    else -> "Next"
                                 },
                                 fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp
+                                fontSize = 15.sp,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Icon(
                                 imageVector = if (pagerState.currentPage == 4) Icons.Default.CheckCircle else Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = "Icon"
+                                contentDescription = null
                             )
                         }
                     }
@@ -246,6 +248,8 @@ fun OnboardingScreen(
     ) { innerPadding ->
         HorizontalPager(
             state = pagerState,
+            // Swiping could skip a required question; move only with Next/Back
+            userScrollEnabled = false,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)

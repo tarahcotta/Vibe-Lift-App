@@ -111,7 +111,7 @@ fun AuthSyncCard(
                         } else {
                             Icon(
                                 imageVector = Icons.Default.CloudUpload,
-                                contentDescription = "Icon",
+                                contentDescription = null,
                                 modifier = Modifier.size(20.dp),
                                 tint = MaterialTheme.colorScheme.primary
                             )

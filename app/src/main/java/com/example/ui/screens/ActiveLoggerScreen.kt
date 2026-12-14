@@ -57,6 +57,8 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DoubleArrow
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Whatshot
+import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -919,15 +921,16 @@ fun ActiveLoggerScreen(
                                     }
                                     IconButton(
                                         onClick = {
-                                            val firstSet = logState.sets.firstOrNull()
-                                            val currentWeight = firstSet?.weightText?.toFloatOrNull() ?: currentPr
-                                            smartWarmupDialogTarget = Pair(logState.exerciseName, if (currentWeight > 0f) currentWeight else 95f)
+                                            // Ladder is built from today's working weight only; no PR or made-up fallback
+                                            val firstWorkingSet = logState.sets.firstOrNull { it.jointFeel != "Warmup" }
+                                            val currentWeight = firstWorkingSet?.weightText?.toFloatOrNull() ?: 0f
+                                            smartWarmupDialogTarget = Pair(logState.exerciseName, currentWeight)
                                         },
                                         modifier = Modifier.size(36.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.FitnessCenter,
-                                            contentDescription = "Warmup and Plates for $cleanTitle",
+                                            imageVector = Icons.Default.Whatshot,
+                                            contentDescription = "Warm-up sets for $cleanTitle",
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(19.dp)
                                         )
@@ -1197,8 +1200,8 @@ fun ActiveLoggerScreen(
                                                         .padding(horizontal = 4.dp, vertical = 2.dp)
                                                 ) {
                                                     Icon(
-                                                        imageVector = Icons.Default.FitnessCenter,
-                                                        contentDescription = "Quick Plate Calculator",
+                                                        imageVector = Icons.Default.Calculate,
+                                                        contentDescription = "Plate calculator",
                                                         tint = MaterialTheme.colorScheme.primary,
                                                         modifier = Modifier.size(13.dp)
                                                     )

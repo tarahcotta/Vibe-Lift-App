@@ -349,7 +349,7 @@ fun ProgressAnalyticsScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Timeline,
-                                contentDescription = "Icon",
+                                contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimary
                             )
                         }
@@ -605,7 +605,7 @@ fun SessionHistoryExpandableItem(
                             onClick = onDelete,
                             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                         ) {
-                            Icon(imageVector = Icons.Default.Delete, contentDescription = "Icon", modifier = Modifier.size(16.dp))
+                            Icon(imageVector = Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("Delete Entry")
                         }

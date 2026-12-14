@@ -165,7 +165,7 @@ fun HomeScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Edit,
-                            contentDescription = "Icon",
+                            contentDescription = null,
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
@@ -293,7 +293,7 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.PlayArrow,
-                        contentDescription = "Icon",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimary
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -320,7 +320,7 @@ fun HomeScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.History,
-                                contentDescription = "Icon",
+                                contentDescription = null,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -344,7 +344,7 @@ fun HomeScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Shield,
-                                contentDescription = "Icon",
+                                contentDescription = null,
                                 modifier = Modifier.size(16.dp),
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -441,7 +441,7 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.GridOn,
-                        contentDescription = "Icon",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.size(16.dp)
                     )
@@ -527,7 +527,7 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.HealthAndSafety,
-                        contentDescription = "Icon",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.onTertiary,
                         modifier = Modifier.size(24.dp)
                     )
@@ -548,7 +548,7 @@ fun HomeScreen(
                 }
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = "Icon",
+                    contentDescription = null,
                     tint = MaterialTheme.colorScheme.onTertiaryContainer
                 )
             }
@@ -712,7 +712,7 @@ fun RoutineCardItem(
                     Spacer(modifier = Modifier.width(2.dp))
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = "Icon",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(12.dp)
                     )

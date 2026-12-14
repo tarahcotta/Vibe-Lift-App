@@ -90,8 +90,8 @@ fun ToolsScreen(
 
         item {
             ToolCard(
-                title = "Health Assessment",
-                description = "Review baseline strength, bone density status, and onboarding assessment.",
+                title = "Training preferences",
+                description = "Change your experience level, equipment, training days and joints to protect.",
                 icon = Icons.Default.Assignment,
                 onClick = onNavigateToAssessment
             )

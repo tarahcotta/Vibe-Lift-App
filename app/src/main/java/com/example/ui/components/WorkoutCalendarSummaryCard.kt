@@ -157,7 +157,7 @@ fun WorkoutCalendarSummaryCard(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Default.CalendarMonth,
-                                contentDescription = "Icon",
+                                contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -400,7 +400,7 @@ fun WorkoutCalendarSummaryCard(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.CheckCircle,
-                                        contentDescription = "Icon",
+                                        contentDescription = null,
                                         tint = BoneDensityGold,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -494,7 +494,7 @@ fun WorkoutCalendarSummaryCard(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.EventAvailable,
-                                        contentDescription = "Icon",
+                                        contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
                                         modifier = Modifier.size(20.dp)
                                     )
@@ -524,7 +524,7 @@ fun WorkoutCalendarSummaryCard(
                                     ) {
                                         Icon(
                                             imageVector = Icons.Default.PlayArrow,
-                                            contentDescription = "Icon",
+                                            contentDescription = null,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
@@ -535,7 +535,7 @@ fun WorkoutCalendarSummaryCard(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
                                         imageVector = Icons.Default.SelfImprovement,
-                                        contentDescription = "Icon",
+                                        contentDescription = null,
                                         tint = MaterialTheme.colorScheme.secondary,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -551,7 +551,7 @@ fun WorkoutCalendarSummaryCard(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Default.SelfImprovement,
-                                    contentDescription = "Icon",
+                                    contentDescription = null,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp)
                                 )

@@ -9,10 +9,13 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 
 val SpaceGrotesk = FontFamily(
-    Font(R.font.space_grotesk, FontWeight.Normal),
-    Font(R.font.space_grotesk, FontWeight.Medium),
-    Font(R.font.space_grotesk, FontWeight.SemiBold),
-    Font(R.font.space_grotesk, FontWeight.Bold)
+    // One static file per weight (Space Grotesk, SIL OFL 1.1). The old single "Light" file made
+    // every weight render the same, so headings and buttons had no hierarchy.
+    Font(R.font.space_grotesk_regular, FontWeight.Normal),
+    Font(R.font.space_grotesk_medium, FontWeight.Medium),
+    Font(R.font.space_grotesk_semibold, FontWeight.SemiBold),
+    Font(R.font.space_grotesk_bold, FontWeight.Bold),
+    Font(R.font.space_grotesk_bold, FontWeight.ExtraBold)
 )
 
 // Portrait Typography Scale

@@ -157,7 +157,7 @@ fun ProfileSetupScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.AccountCircle,
-                        contentDescription = "Icon",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(28.dp)
                     )
@@ -208,7 +208,7 @@ fun ProfileSetupScreen(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Default.Shield,
-                                contentDescription = "Health Assessment",
+                                contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(22.dp)
                             )
@@ -276,7 +276,7 @@ fun ProfileSetupScreen(
                                 } else {
                                     Icon(
                                         imageVector = Icons.Default.Person,
-                                        contentDescription = "Icon",
+                                        contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
@@ -322,7 +322,7 @@ fun ProfileSetupScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.VerifiedUser,
-                        contentDescription = "Icon",
+                        contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -464,7 +464,7 @@ fun ProfileSetupScreen(
                                 {
                                     Icon(
                                         imageVector = Icons.Default.Check,
-                                        contentDescription = "Icon",
+                                        contentDescription = null,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -527,7 +527,7 @@ fun ProfileSetupScreen(
                                 {
                                     Icon(
                                         imageVector = Icons.Default.Check,
-                                        contentDescription = "Icon",
+                                        contentDescription = null,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -711,7 +711,7 @@ fun ProfileSetupScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.CloudDone,
-                        contentDescription = "Icon",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.width(10.dp))

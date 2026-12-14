@@ -34,6 +34,8 @@ import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.outlined.Assignment
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.outlined.GridOn
 import androidx.compose.material.icons.outlined.EventNote
 import androidx.compose.material.icons.outlined.Build
@@ -114,11 +116,11 @@ enum class NavDestination(
     TABLE("table", "Plan", Icons.Filled.EventNote, Icons.Outlined.EventNote),
     LOGGER("logger", "Workout", Icons.Filled.PlayCircleFilled, Icons.Outlined.PlayCircle),
     PROGRESS("progress", "Analytics", Icons.Filled.Timeline, Icons.Outlined.Timeline),
-    PLATE_CALC("plate_calc", "Plate Calc", Icons.Filled.FitnessCenter, Icons.Outlined.FitnessCenter),
+    PLATE_CALC("plate_calc", "Plate Calc", Icons.Filled.Calculate, Icons.Outlined.Calculate),
     GUIDE("guide", "Science Guide", Icons.Filled.HealthAndSafety, Icons.Outlined.HealthAndSafety),
     PHOTOS("photos", "Photos", Icons.Filled.PhotoLibrary, Icons.Filled.PhotoLibrary),
     TOOLS("tools", "Tools", Icons.Filled.Build, Icons.Outlined.Build),
-    ASSESSMENT("assessment", "Assessment", Icons.AutoMirrored.Filled.Assignment, Icons.AutoMirrored.Outlined.Assignment),
+    ASSESSMENT("assessment", "Training preferences", Icons.AutoMirrored.Filled.Assignment, Icons.AutoMirrored.Outlined.Assignment),
     PROFILE_SETUP("profile_setup", "Profile", Icons.Filled.AccountCircle, Icons.Outlined.AccountCircle)
 }
 
@@ -173,19 +175,34 @@ fun MainContainer(
         NavDestination.TOOLS
     )
 
+    // Wayfinding: every sub-page belongs to one bottom-bar tab. That tab stays selected while the
+    // sub-page is open, and Back returns to it. Top-level tabs get no back arrow.
+    fun parentTab(destination: NavDestination): NavDestination = when (destination) {
+        NavDestination.HOME, NavDestination.CALENDAR, NavDestination.TABLE, NavDestination.TOOLS -> destination
+        NavDestination.ACTIVITY, NavDestination.PROGRESS, NavDestination.LOGGER -> NavDestination.HOME
+        NavDestination.LIBRARY, NavDestination.PLATE_CALC, NavDestination.GUIDE, NavDestination.PHOTOS,
+        NavDestination.ASSESSMENT, NavDestination.PROFILE_SETUP -> NavDestination.TOOLS
+    }
+    val isTopLevel = currentDestination in navItems
+    val parent = parentTab(currentDestination)
+
+    androidx.activity.compose.BackHandler(enabled = currentDestination != NavDestination.HOME && currentDestination != NavDestination.LOGGER) {
+        currentDestination = if (isTopLevel) NavDestination.HOME else parent
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    if (currentDestination != NavDestination.HOME && currentDestination != NavDestination.LOGGER) {
+                    if (!isTopLevel && currentDestination != NavDestination.LOGGER) {
                         IconButton(
-                            onClick = { currentDestination = NavDestination.HOME },
+                            onClick = { currentDestination = parent },
                             modifier = Modifier.testTag("top_bar_back_button")
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back to Dashboard",
+                                contentDescription = "Back to ${parent.title}",
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -220,7 +237,7 @@ fun MainContainer(
                                 NavDestination.GUIDE -> "Bone Science Guide"
                                 NavDestination.TOOLS -> "Tools"
                                 NavDestination.PHOTOS -> "Progress Photos"
-                                NavDestination.ASSESSMENT -> "Health Assessment"
+                                NavDestination.ASSESSMENT -> "Training preferences"
                                 NavDestination.PROFILE_SETUP -> "My Profile"
                             },
                             fontWeight = FontWeight.Bold,
@@ -271,7 +288,7 @@ fun MainContainer(
                                         showThemeMenu = false
                                     },
                                     leadingIcon = {
-                                        Icon(Icons.Default.LightMode, contentDescription = "Icon")
+                                        Icon(Icons.Default.LightMode, contentDescription = null)
                                     },
                                     modifier = Modifier.testTag("theme_option_light")
                                 )
@@ -282,7 +299,7 @@ fun MainContainer(
                                         showThemeMenu = false
                                     },
                                     leadingIcon = {
-                                        Icon(Icons.Default.DarkMode, contentDescription = "Icon")
+                                        Icon(Icons.Default.DarkMode, contentDescription = null)
                                     },
                                     modifier = Modifier.testTag("theme_option_dark")
                                 )
@@ -293,7 +310,7 @@ fun MainContainer(
                                         showThemeMenu = false
                                     },
                                     leadingIcon = {
-                                        Icon(Icons.Default.SettingsBrightness, contentDescription = "Icon")
+                                        Icon(Icons.Default.SettingsBrightness, contentDescription = null)
                                     },
                                     modifier = Modifier.testTag("theme_option_system")
                                 )
@@ -319,7 +336,7 @@ fun MainContainer(
                     containerColor = MaterialTheme.colorScheme.surface
                 ) {
                     navItems.forEach { item ->
-                        val isSelected = currentDestination == item
+                        val isSelected = parent == item
                         NavigationBarItem(
                             selected = isSelected,
                             onClick = { currentDestination = item },
@@ -555,10 +572,6 @@ fun MainContainer(
                     )
                 }
 
-                NavDestination.GUIDE -> {
-                    LongevityGuideScreen()
-                }
-
                 NavDestination.ASSESSMENT -> {
                     AssessmentScreen(
                         currentProfile = profile,
@@ -579,7 +592,7 @@ fun MainContainer(
                     ProfileSetupScreen(
                         viewModel = viewModel,
                         onOpenAuthDialog = { showAuthDialog = true },
-                        onNavigateBack = { currentDestination = NavDestination.HOME },
+                        onNavigateBack = { currentDestination = NavDestination.TOOLS },
                         onNavigateToAssessment = { currentDestination = NavDestination.ASSESSMENT }
                     )
                 }

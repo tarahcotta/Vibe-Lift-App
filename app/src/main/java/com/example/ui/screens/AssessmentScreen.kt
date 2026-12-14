@@ -137,13 +137,13 @@ fun AssessmentScreen(
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
                     Text(
-                        text = "Longevity & Health Assessment",
+                        text = "Training preferences",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Text(
-                        text = "Customize your program for maximum bone density, joint safety & functional strength.",
+                        text = "Your routines are rebuilt from these answers when you save.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                     )
@@ -298,7 +298,7 @@ fun AssessmentScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.FitnessCenter,
-                            contentDescription = "Icon",
+                            contentDescription = null,
                             tint = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.width(12.dp))
@@ -410,7 +410,7 @@ fun AssessmentScreen(
                     },
                     label = { Text(joint) },
                     leadingIcon = if (isSelected) {
-                        { Icon(Icons.Default.Shield, contentDescription = "Icon", modifier = Modifier.size(16.dp)) }
+                        { Icon(Icons.Default.Shield, contentDescription = null, modifier = Modifier.size(16.dp)) }
                     } else null,
                     modifier = Modifier.testTag("joint_chip_$joint")
                 )
@@ -487,7 +487,7 @@ fun AssessmentScreen(
                 containerColor = MaterialTheme.colorScheme.primary
             )
         ) {
-            Icon(imageVector = Icons.Default.Refresh, contentDescription = "Icon")
+            Icon(imageVector = Icons.Default.Refresh, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "Generate Custom Longevity Plan",
@@ -497,7 +497,7 @@ fun AssessmentScreen(
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Icon")
+            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
         }
 
         Spacer(modifier = Modifier.height(24.dp))

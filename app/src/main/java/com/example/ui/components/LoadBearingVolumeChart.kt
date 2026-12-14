@@ -73,7 +73,7 @@ fun LoadBearingVolumeChart(sessions: List<LoggedWorkoutSessionEntity>) {
                     ) {
                         Icon(
                             imageVector = Icons.Default.Shield,
-                            contentDescription = "Icon",
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(14.dp)
                         )

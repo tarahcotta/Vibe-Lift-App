@@ -81,7 +81,7 @@ fun LongevityGuideScreen(modifier: Modifier = Modifier) {
                 ) {
                     Icon(
                         imageVector = Icons.Default.HealthAndSafety,
-                        contentDescription = "Icon",
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimary
                     )
                 }
@@ -288,7 +288,7 @@ fun GuidePillarCard(
                     ) {
                         Icon(
                             imageVector = icon,
-                            contentDescription = "Icon",
+                            contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
