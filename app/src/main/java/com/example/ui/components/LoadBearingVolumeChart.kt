@@ -217,7 +217,7 @@ fun LoadBearingVolumeChart(sessions: List<LoggedWorkoutSessionEntity>) {
                                 color = if (activeSession.totalVolumeLbs >= 3000f) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
                             ) {
                                 Text(
-                                    text = if (activeSession.totalVolumeLbs >= 3000f) "Optimal Density Stimulus" else "Light Mechanical Load",
+                                    text = if (activeSession.totalVolumeLbs >= 3000f) "Above weekly target" else "Below weekly target",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = if (activeSession.totalVolumeLbs >= 3000f) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer,

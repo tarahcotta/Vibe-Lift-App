@@ -414,7 +414,7 @@ fun ProfileSetupScreen(
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "If you've had a bone density scan (DXA), check your report for the 'T-Score' of the lumbar spine or femoral neck. Normal is ≥ -1.0. Osteopenia is -1.0 to -2.5. If you don't have a scan, Vital Strength will estimate your baseline based on age and training history.",
+                    text = "If you've had a bone density scan (DXA), check your report for the 'T-Score' of the lumbar spine or femoral neck. Normal is ≥ -1.0. Osteopenia is -1.0 to -2.5. If you don't have a scan, leave this blank. Vital Strength doesn't estimate T-scores, and nothing in the app is medical advice; talk to your doctor about bone density testing.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

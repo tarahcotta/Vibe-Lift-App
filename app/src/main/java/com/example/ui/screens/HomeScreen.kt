@@ -214,7 +214,7 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "High-velocity tensile and compressive loading engineered to stimulate osteoblast bone deposition and safeguard joint longevity.",
+                    text = "Progressive strength training planned around your joints, equipment and schedule.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     lineHeight = 20.sp

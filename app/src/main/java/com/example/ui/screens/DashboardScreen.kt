@@ -103,7 +103,6 @@ import com.example.ui.VitalViewModel
 import com.example.ui.components.AIRecommendationsCard
 import com.example.ui.components.CustomFlowRow
 import com.example.ui.components.AuthSyncCard
-import com.example.ui.components.BoneDensityDxaSimulatorCard
 import com.example.ui.components.FirstWorkoutOnboardingCard
 import com.example.ui.components.ProgressiveOverloadHighlightCard
 import com.example.ui.components.ProgressiveOverloadInfo
@@ -715,12 +714,6 @@ fun DashboardScreen(
                             Spacer(modifier = Modifier.height(16.dp))
                         }
 
-                        // DXA Simulator (Bone Density)
-                        if (insightsCategoryFilter == "All" || insightsCategoryFilter == "Bone Density") {
-                            BoneDensityDxaSimulatorCard()
-                            Spacer(modifier = Modifier.height(16.dp))
-                        }
-
                         if (viewModel != null && (insightsCategoryFilter == "All" || insightsCategoryFilter == "Load & Volume")) {
                             WeightProgressionVicoChartCard(
                                 allSessions = sessions,
@@ -797,7 +790,7 @@ fun DashboardScreen(
                         color = MaterialTheme.colorScheme.onTertiaryContainer
                     )
                     Text(
-                        text = "Why heavy axial loading (RPE 7-8) drives osteoblast remodeling in women 35+.",
+                        text = "What research says about strength training and bone health.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
                     )
@@ -1184,7 +1177,7 @@ fun BoneDensityTrendsVicoChartCard(
                             modifier = Modifier.size(13.dp)
                         )
                         Text(
-                            text = "BONE STRENGTH SCORE",
+                            text = "LOAD SCORE",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.6.sp,
@@ -1232,14 +1225,14 @@ fun BoneDensityTrendsVicoChartCard(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Bone Strength Stimulus",
+                        text = "Hip & Spine Load",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Tracking the bone-building stimulus of each workout",
+                        text = "How much load each workout put through your hips and spine",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1269,7 +1262,7 @@ fun BoneDensityTrendsVicoChartCard(
                             .padding(top = 1.dp)
                     )
                     Text(
-                        text = "The Bone Density Stimulus Score calculates axial mechanical tension on the spine & femur, progressive overload weight, and intensity (RPE 7-8) from your logged workouts.",
+                        text = "Load score = weight × reps on squats, hinges and carries, adjusted for effort. It tracks training, not bone density, which only a DXA scan can measure.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         lineHeight = 18.sp
@@ -2017,9 +2010,9 @@ fun calculateBoneDensityTrends(
         val osteogenicScore = (baseVolume * 0.85f * rpeMultiplier)
 
         val tier = when {
-            osteogenicScore >= 3500f -> "Optimal Remodeling"
-            osteogenicScore >= 2000f -> "Active Stimulus"
-            else -> "Maintenance"
+            osteogenicScore >= 3500f -> "High load"
+            osteogenicScore >= 2000f -> "Moderate load"
+            else -> "Light load"
         }
 
         BoneDensityTrendDataPoint(

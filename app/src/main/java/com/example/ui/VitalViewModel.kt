@@ -363,69 +363,14 @@ class VitalViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun seedSampleProgressPhotosIfEmpty() {
+    /**
+     * Earlier builds seeded illustrated "sample" checkpoints into the user's own photo store.
+     * Those were never the user's data, so remove any that are still on the device.
+     */
+    fun removeSampleProgressPhotos() {
         viewModelScope.launch {
-            if (allProgressPhotos.value.isEmpty()) {
-                val now = System.currentTimeMillis()
-                val dayMs = 86400000L
-                val app = getApplication<Application>()
-
-                // Sample 1: Baseline 6 weeks ago
-                val bmp1 = LocalPhotoStorageManager.createSamplePostureBitmap(
-                    title = "Baseline Posture Scan",
-                    subtitle = "Week 1 Baseline",
-                    isImproved = false,
-                    angle = "Side View"
-                )
-                val path1 = LocalPhotoStorageManager.saveBitmapLocally(app, bmp1)
-                repository.addProgressPhoto(
-                    ProgressPhotoEntity(
-                        filePath = path1,
-                        dateTimestamp = now - (42 * dayMs),
-                        poseTag = "Side Alignment",
-                        bodyWeightLbs = 172.5f,
-                        notes = "Initial baseline posture scan. Noticed slight forward head posture and anterior pelvic tilt.",
-                        isSample = true
-                    )
-                )
-
-                // Sample 2: Intermediate Front 3 weeks ago
-                val bmp2 = LocalPhotoStorageManager.createSamplePostureBitmap(
-                    title = "Midpoint Symmetry Check",
-                    subtitle = "Week 3 Progression",
-                    isImproved = false,
-                    angle = "Front View"
-                )
-                val path2 = LocalPhotoStorageManager.saveBitmapLocally(app, bmp2)
-                repository.addProgressPhoto(
-                    ProgressPhotoEntity(
-                        filePath = path2,
-                        dateTimestamp = now - (21 * dayMs),
-                        poseTag = "Front Posture",
-                        bodyWeightLbs = 171.0f,
-                        notes = "Improving shoulder leveling after consistent face pulls and goblet squats.",
-                        isSample = true
-                    )
-                )
-
-                // Sample 3: Recent Side View 2 days ago
-                val bmp3 = LocalPhotoStorageManager.createSamplePostureBitmap(
-                    title = "Spinal Alignment Milestone",
-                    subtitle = "Week 6 Milestone",
-                    isImproved = true,
-                    angle = "Side View"
-                )
-                val path3 = LocalPhotoStorageManager.saveBitmapLocally(app, bmp3)
-                repository.addProgressPhoto(
-                    ProgressPhotoEntity(
-                        filePath = path3,
-                        dateTimestamp = now - (2 * dayMs),
-                        poseTag = "Side Alignment",
-                        bodyWeightLbs = 170.2f,
-                        notes = "Significant cervical and thoracic extension improvements. Hip hinge mechanics feeling solid.",
-                        isSample = true
-                    )
-                )
+            allProgressPhotos.value.filter { it.isSample }.forEach { photo ->
+                repository.deleteProgressPhoto(photo.id, photo.filePath)
             }
         }
     }

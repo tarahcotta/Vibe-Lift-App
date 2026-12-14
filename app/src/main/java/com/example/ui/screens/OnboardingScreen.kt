@@ -398,13 +398,13 @@ private fun OnboardingWelcomePage(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     StatPill(
-                        value = "+1.5%",
-                        label = "Annual Bone Mass Gain",
+                        value = "2–3×",
+                        label = "Strength sessions a week",
                         modifier = Modifier.weight(1f)
                     )
                     StatPill(
-                        value = "3x",
-                        label = "Lower Fracture Risk",
+                        value = "Joint-aware",
+                        label = "Exercises adapt to your joints",
                         modifier = Modifier.weight(1f)
                     )
                 }

@@ -79,7 +79,7 @@ fun SmartWarmupDialog(
                 percentage = 85,
                 targetWeightLbs = ((safeWeight * 0.85f) / 5f).roundToInt() * 5f,
                 recommendedReps = 2,
-                purpose = "Spinal load acclimation (zero metabolic fatigue)",
+                purpose = "Final rehearsal, low reps",
                 restRecommendation = "90s rest"
             )
         )
@@ -188,7 +188,7 @@ fun SmartWarmupDialog(
                             modifier = Modifier.size(18.dp)
                         )
                         Text(
-                            text = "Non-fatiguing ramp protects lumbar spine while priming bone mechanoreceptors for heavy stimulus.",
+                            text = "Light ramp-up sets to rehearse the movement before your working sets.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onTertiaryContainer,
                             fontSize = 11.sp,

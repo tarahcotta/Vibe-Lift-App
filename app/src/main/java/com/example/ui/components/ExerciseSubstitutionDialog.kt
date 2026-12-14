@@ -37,7 +37,7 @@ object ExerciseSubstitutionRepository {
             ExerciseAlternativeOption(
                 exerciseName = "Dumbbell Sumo Box Squat",
                 equipment = "Dumbbells & Bench",
-                spineSafetyRating = "Spine-Sparing",
+                spineSafetyRating = "Lower spine load",
                 clinicalBenefit = "Wide stance reduces knee shear and controls depth to a safe, supported box contact.",
                 isSpineSparing = true
             ),
@@ -60,7 +60,7 @@ object ExerciseSubstitutionRepository {
             ExerciseAlternativeOption(
                 exerciseName = "Goblet Squat (Dumbbell/Kettlebell)",
                 equipment = "Dumbbell",
-                spineSafetyRating = "Spine-Sparing",
+                spineSafetyRating = "Lower spine load",
                 clinicalBenefit = "Keeps torso upright, eliminating lumbar forward shear while providing femur bone loading.",
                 isSpineSparing = true
             ),
@@ -90,7 +90,7 @@ object ExerciseSubstitutionRepository {
             ExerciseAlternativeOption(
                 exerciseName = "Trap Bar Deadlift (High Handles)",
                 equipment = "Trap Bar",
-                spineSafetyRating = "Spine-Sparing Gold Standard",
+                spineSafetyRating = "Supported",
                 clinicalBenefit = "Centers load directly through the body's center of gravity with reduced lower back moment arm.",
                 isSpineSparing = true
             ),
@@ -199,7 +199,7 @@ object ExerciseSubstitutionRepository {
                 ExerciseAlternativeOption(
                     exerciseName = "Dumbbell Sumo Box Squat",
                     equipment = "Dumbbells & Bench",
-                    spineSafetyRating = "Spine-Sparing",
+                    spineSafetyRating = "Lower spine load",
                     clinicalBenefit = "Wide stance reduces knee shear and controls depth to pain-free ROM.",
                     isSpineSparing = true
                 ),
@@ -247,7 +247,7 @@ object ExerciseSubstitutionRepository {
                 ExerciseAlternativeOption(
                     exerciseName = "Dumbbell Free-Motion Variation",
                     equipment = "Dumbbells",
-                    spineSafetyRating = "Spine-Sparing",
+                    spineSafetyRating = "Lower spine load",
                     clinicalBenefit = "Provides independent limb movement and natural joint alignment.",
                     isSpineSparing = true
                 ),
@@ -298,7 +298,7 @@ fun ExerciseSubstitutionDialog(
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "Swap Exercise / Spine-Safe",
+                        text = "Swap exercise",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )

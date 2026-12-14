@@ -95,7 +95,7 @@ fun LongevityGuideScreen(modifier: Modifier = Modifier) {
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Evidence-based strength directives for midlife, bone mineral density, and lifelong vitality.",
+                        text = "Plain-language background on strength training in midlife. Educational only, not medical advice. Talk to your doctor before starting if you have a health condition.",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
@@ -142,7 +142,7 @@ fun LongevityGuideScreen(modifier: Modifier = Modifier) {
         // Pillar 4: Grip Strength & Longevity Biomarker
         GuidePillarCard(
             title = "4. Grip Strength & Heavy Carries",
-            subtitle = "Grip strength correlates strongly with all-cause survival",
+            subtitle = "Grip strength is linked with healthy ageing in research",
             icon = Icons.Default.Speed,
             tag = "Grip & Core",
             content = "Grip strength serves as a primary clinical proxy for systemic muscle quality and neuromuscular integrity. Heavy carries (Farmer's Walks, Suitcase Holds) build dense forearm grip, scapular stability, and anti-lateral flexion core endurance."
@@ -188,9 +188,9 @@ fun LongevityGuideScreen(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(10.dp))
 
         GlossaryTermCard(
-            term = "Osteogenic Score",
+            term = "Load score",
             category = "Bone Stimulus",
-            definition = "A measure of how effectively your workout stimulated bone mineral remodeling (Target: 3,000+ lbs volume)."
+            definition = "The app's estimate of how much load a session put through your hips and spine (weight × reps on squats, hinges and carries). It tracks your training, not your bone density."
         )
 
         Spacer(modifier = Modifier.height(10.dp))
