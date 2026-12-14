@@ -197,10 +197,6 @@ fun DashboardScreen(
         calculateWeeklyFrequencyData(sessions, targetDaysPerWeek)
     }
 
-    // 2. Process Bone Mineral Density Trends from Room database
-    val boneDensityTrendsList = remember(sessions, allLoggedSets) {
-        calculateBoneDensityTrends(sessions, allLoggedSets)
-    }
 
     // Aggregate Summary Metrics
     val totalSessionsLogged = sessions.size
@@ -212,13 +208,6 @@ fun DashboardScreen(
         ((currentWeekSessionCount.toFloat() / targetDaysPerWeek.toFloat()) * 100).toInt().coerceAtMost(100)
     } else 100
 
-    // Latest Bone Density Stimulus Score
-    val latestBmdScore = boneDensityTrendsList.lastOrNull()?.osteogenicScore?.toInt() ?: 0
-    val avgBmdScore = if (boneDensityTrendsList.isNotEmpty()) {
-        (boneDensityTrendsList.sumOf { it.osteogenicScore.toDouble() } / boneDensityTrendsList.size).toInt()
-    } else 0
-
-    val pagerState = rememberPagerState(pageCount = { 2 })
     val coroutineScope = rememberCoroutineScope()
     var metricDetailExplanation by remember { mutableStateOf<Pair<String, String>?>(null) }
 
@@ -280,74 +269,12 @@ fun DashboardScreen(
             }
         }
 
-        // Onboarding Welcome Banner for First-Time Users
-        if (totalSessionsLogged == 0 && !isSessionActive) {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 16.dp),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f)),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f))
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.AccessibilityNew,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "Welcome to Vital Strength!",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                    }
-                    Text(
-                        text = "Complete your 3-minute baseline assessment or log your first session to establish your osteogenic loading baseline.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.9f)
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = { onNavigateToAssessment() },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp)
-                        ) {
-                            Text("Start Assessment", style = MaterialTheme.typography.labelMedium)
-                        }
-                        Button(
-                            onClick = {
-                                if (routines.isNotEmpty()) onSelectRoutine(routines.first())
-                                onNavigateToLogger()
-                            },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
-                        ) {
-                            Text("Start Workout", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSecondary)
-                        }
-                    }
-                }
-            }
-        }
-
         // Hero Dashboard Header Card - High-Impact Primary Action (Directly Above Fold)
-        val nextRoutine = routines.firstOrNull()
-        val nextRoutineTitle = nextRoutine?.dayName ?: nextRoutine?.title ?: "Full Body Axial Loading"
-        val nextRoutineMins = 40
-        val nextRoutineExercises = 4
+        // Next workout = the plan day after the one you logged last (was always day 1).
+        val lastLoggedTitle = sessions.maxByOrNull { it.dateTimestamp }?.routineDayTitle
+        val lastIndex = routines.indexOfFirst { it.dayName == lastLoggedTitle }
+        val nextRoutine = if (lastIndex >= 0) routines[(lastIndex + 1) % routines.size] else routines.firstOrNull()
+        val nextRoutineTitle = nextRoutine?.dayName ?: "Your first workout"
 
         Card(
             modifier = Modifier
@@ -393,16 +320,12 @@ fun DashboardScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                    
-                    WomensStrengthLogoIcon(size = 56.dp)
                 }
 
                 // Primary Start Workout Button (Dominant Hero Action)
                 Button(
                     onClick = {
-                        if (routines.isNotEmpty()) {
-                            onSelectRoutine(routines.first())
-                        }
+                        nextRoutine?.let(onSelectRoutine)
                         onNavigateToLogger()
                     },
                     modifier = Modifier
@@ -416,390 +339,118 @@ fun DashboardScreen(
                     ),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
                 ) {
-                    Icon(imageVector = if (isSessionActive) Icons.Default.Refresh else Icons.Default.PlayArrow, contentDescription = "Start Workout", modifier = Modifier.size(24.dp))
+                    Icon(imageVector = if (isSessionActive) Icons.Default.Refresh else Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(24.dp))
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = if (isSessionActive) "RESUME WORKOUT" else "START TODAY'S WORKOUT",
+                        text = if (isSessionActive) "Resume workout" else "Start workout",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Black,
                         maxLines = 1
                     )
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    ClinicalInsightPill(
-                        icon = Icons.Default.Timer,
-                        text = "$nextRoutineMins Min Session",
-                        modifier = Modifier.weight(1f)
-                    )
-                    ClinicalInsightPill(
-                        icon = Icons.Default.Bolt,
-                        text = "Effort 7-8/10",
-                        modifier = Modifier.weight(1f)
-                    )
-                    ClinicalInsightPill(
-                        icon = Icons.Default.CheckCircle,
-                        text = "$currentWeekSessionCount of $targetDaysPerWeek Done",
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // 2x2 Key Metric Grid (With Clickable Clinical Guidance)
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 1.dp,
-            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f))
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 16.dp, horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceAround
-                ) {
-                    DashboardHeaderMetric(
-                        label = "Habit",
-                        value = "$currentWeekSessionCount/$targetDaysPerWeek",
-                        subtext = "This Week",
-                        statusColor = if (adherencePercent >= 100) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
-                        progress = (currentWeekSessionCount.toFloat() / targetDaysPerWeek.toFloat()).coerceAtMost(1f),
-                        onClick = {
-                            metricDetailExplanation = Pair(
-                                "Weekly Consistency",
-                                "Lifting 2-3 times per week provides the stimulus needed to protect bone density and build lean muscle. Your current goal: $targetDaysPerWeek workouts each week."
-                            )
-                        },
-                        modifier = Modifier.weight(1f)
-                    )
-                    DashboardHeaderMetric(
-                        label = "Bone Stimulus",
-                        value = if (latestBmdScore > 0) "${latestBmdScore / 1000}.${(latestBmdScore % 1000) / 100}k" else "--",
-                        subtext = if (latestBmdScore >= 3000) "Optimal" else "Active",
-                        statusColor = if (latestBmdScore >= 3000) Color(0xFF4CAF50) else MaterialTheme.colorScheme.primary,
-                        progress = (latestBmdScore.toFloat() / 3000f).coerceAtMost(1f),
-                        onClick = {
-                            metricDetailExplanation = Pair(
-                                "Bone-Building Stimulus",
-                                "Targeted strength training places healthy compressive force on your spine and hips, signaling your body to deposit new bone tissue and build lasting density."
-                            )
-                        },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceAround
-                ) {
-                    DashboardHeaderMetric(
-                        label = "Workouts",
-                        value = "$totalSessionsLogged",
-                        subtext = "Total",
-                        statusColor = MaterialTheme.colorScheme.onSurface,
-                        onClick = {
-                            metricDetailExplanation = Pair(
-                                "Completed Workouts",
-                                "You've logged $totalSessionsLogged completed workouts! Every single session contributes to your strength and bone health."
-                            )
-                        },
-                        modifier = Modifier.weight(1f)
-                    )
-                    DashboardHeaderMetric(
-                        label = "Total Lifted",
-                        value = "${totalVolumeAllTime / 1000}k",
-                        subtext = "lbs",
-                        statusColor = MaterialTheme.colorScheme.onSurface,
-                        onClick = {
-                            metricDetailExplanation = Pair(
-                                "Cumulative Weight Lifted",
-                                "${totalVolumeAllTime} lbs total lifted across all your workouts. Every rep strengthens your bones, tendons, and muscles."
-                            )
-                        },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // Demoted Local Persistence & Cloud Sync Card (Secondary placement to reduce top-of-screen distraction)
-        if (viewModel != null) {
-            var showConflictDialog by remember { mutableStateOf(false) }
-            if (showConflictDialog) {
-                com.example.ui.components.SyncConflictDialog(
-                    onKeepLocal = { showConflictDialog = false },
-                    onKeepCloud = { showConflictDialog = false },
-                    onDismiss = { showConflictDialog = false }
+                Text(
+                    text = "$currentWeekSessionCount of $targetDaysPerWeek workouts done this week",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            Box(modifier = Modifier.clickable { if (viewModel.userProfile.value != null) showConflictDialog = true }) {
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        if (totalSessionsLogged == 0) {
+            // First run: no zero-value stats. Explain what the first session does, in plain words.
+            Card(
+                modifier = Modifier.fillMaxWidth().testTag("dashboard_first_run_card"),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "New here?",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = "Your first workout sets your starting weights. Pick a weight you could lift a few more times than asked. The app adjusts from there.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    TextButton(onClick = onNavigateToAssessment, contentPadding = PaddingValues(0.dp)) {
+                        Text("Set joints, equipment and schedule first")
+                    }
+                }
+            }
+        } else {
+            // This week at a glance; details live on the Progress tab.
+            Card(
+                modifier = Modifier.fillMaxWidth().testTag("dashboard_week_card"),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            ) {
+                Column(modifier = Modifier.padding(18.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
+                        DashboardHeaderMetric(
+                            label = "This week",
+                            value = "$currentWeekSessionCount/$targetDaysPerWeek",
+                            subtext = "workouts",
+                            statusColor = MaterialTheme.colorScheme.primary,
+                            progress = (currentWeekSessionCount.toFloat() / targetDaysPerWeek.toFloat()).coerceAtMost(1f),
+                            onClick = {
+                                metricDetailExplanation = Pair(
+                                    "Workouts this week",
+                                    "Your goal is $targetDaysPerWeek workouts a week. Change it in Training preferences."
+                                )
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                        DashboardHeaderMetric(
+                            label = "All time",
+                            value = "$totalSessionsLogged",
+                            subtext = "workouts",
+                            statusColor = MaterialTheme.colorScheme.onSurface,
+                            onClick = {
+                                metricDetailExplanation = Pair(
+                                    "Workouts logged",
+                                    "You've finished $totalSessionsLogged workouts since you started."
+                                )
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                        DashboardHeaderMetric(
+                            label = "Lifted",
+                            value = formatPounds(totalVolumeAllTime),
+                            subtext = "lb total",
+                            statusColor = MaterialTheme.colorScheme.onSurface,
+                            onClick = {
+                                metricDetailExplanation = Pair(
+                                    "Total weight lifted",
+                                    "Weight × reps, added up across every completed set: ${"%,d".format(totalVolumeAllTime)} lb."
+                                )
+                            },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    if (onNavigateToProgress != null) {
+                        TextButton(onClick = onNavigateToProgress, modifier = Modifier.align(Alignment.End)) {
+                            Text("See progress")
+                        }
+                    }
+                }
+            }
+
+            // Ask to sign in only once there's something worth backing up.
+            val firebaseReady = viewModel?.isFirebaseConfigured?.collectAsState()?.value ?: false
+            if (viewModel != null && firebaseReady) {
+                Spacer(modifier = Modifier.height(16.dp))
                 AuthSyncCard(
                     viewModel = viewModel,
                     onOpenAuthDialog = onOpenAuthDialog
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        TabRow(
-            selectedTabIndex = pagerState.currentPage,
-            containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.primary,
-            indicator = { tabPositions ->
-                TabRowDefaults.SecondaryIndicator(
-                    modifier = Modifier.tabIndicatorOffset(tabPositions[pagerState.currentPage]),
-                    color = MaterialTheme.colorScheme.primary
-                )
-            },
-            divider = {},
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Tab(
-                selected = pagerState.currentPage == 0,
-                onClick = { coroutineScope.launch { pagerState.animateScrollToPage(0) } },
-                text = {
-                    Text("Today's Plan", fontWeight = if (pagerState.currentPage == 0) FontWeight.Black else FontWeight.Medium)
-                }
-            )
-            Tab(
-                selected = pagerState.currentPage == 1,
-                onClick = { coroutineScope.launch { pagerState.animateScrollToPage(1) } },
-                text = {
-                    Text("Science & Progress", fontWeight = if (pagerState.currentPage == 1) FontWeight.Black else FontWeight.Medium)
-                }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Top
-        ) { page ->
-            Column(modifier = Modifier.fillMaxWidth()) {
-                if (page == 0) {
-                    // TAB 0: MY ACTIVE PLAN
-                    if (sessions.isEmpty()) {
-                        FirstWorkoutOnboardingCard(
-                            onStartWorkout = {
-                                if (routines.isNotEmpty()) {
-                                    onSelectRoutine(routines.first())
-                                }
-                                onNavigateToLogger()
-                            }
-                        )
-                    } else {
-                        TodayRoutineFocusCard(
-                            routine = nextRoutine,
-                            onStartWorkout = {
-                                if (routines.isNotEmpty()) {
-                                    onSelectRoutine(routines.first())
-                                }
-                                onNavigateToLogger()
-                            }
-                        )
-                        
-                        Spacer(modifier = Modifier.height(16.dp))
-                        
-                        BoneDensityGoalProgressCard(
-                            profile = profile,
-                            sessions = sessions,
-                            latestBmdScore = latestBmdScore,
-                            weeklyAdherence = adherencePercent,
-                            onNavigateToGuide = onNavigateToGuide
-                        )
-                    }
-                } else {
-                    // TAB 1: CLINICAL INSIGHTS
-                    if (sessions.isEmpty()) {
-                        DashboardEmptyState(
-                            onStartWorkoutClick = {
-                                if (routines.isNotEmpty()) {
-                                    onSelectRoutine(routines.first())
-                                }
-                                onNavigateToLogger()
-                            }
-                        )
-                    } else {
-                        var insightsCategoryFilter by remember { mutableStateOf("All") }
-                        val categories = listOf("All", "Load & Volume", "Bone Density", "History & Readiness")
-
-                        // Segmented Filter Chips Row (Horizontally Scrollable)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState())
-                                .padding(horizontal = 4.dp)
-                                .padding(bottom = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            categories.forEach { cat ->
-                                VitalFilterChip(
-                                    selected = insightsCategoryFilter == cat,
-                                    onClick = { insightsCategoryFilter = cat },
-                                    label = { Text(cat, fontSize = 12.sp, fontWeight = if (insightsCategoryFilter == cat) FontWeight.Bold else FontWeight.Medium) },
-                                    modifier = Modifier.semantics {
-                                        stateDescription = if (insightsCategoryFilter == cat) "Selected category" else "Unselected category"
-                                    }
-                                )
-                            }
-                        }
-
-                        // Consistency Chart (History & Readiness)
-                        if (insightsCategoryFilter == "All" || insightsCategoryFilter == "History & Readiness") {
-                            StrengthTrainingFrequencyVicoChartCard(
-                                weeklyFrequencyList = weeklyFrequencyList,
-                                targetDaysPerWeek = targetDaysPerWeek,
-                                totalSessionsLogged = totalSessionsLogged,
-                                onStartWorkout = {
-                                    if (routines.isNotEmpty()) {
-                                        onSelectRoutine(routines.first())
-                                    }
-                                    onNavigateToLogger()
-                                }
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                        }
-
-                        // Bone Trends (Bone Density)
-                        if (insightsCategoryFilter == "All" || insightsCategoryFilter == "Bone Density") {
-                            BoneDensityTrendsVicoChartCard(
-                                boneDensityTrends = boneDensityTrendsList,
-                                onNavigateToGuide = onNavigateToGuide
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                        }
-
-                        // Load Bearing Volume Chart (Load & Volume)
-                        if (insightsCategoryFilter == "All" || insightsCategoryFilter == "Load & Volume") {
-                            LoadBearingVolumeChart(sessions = sessions)
-                            Spacer(modifier = Modifier.height(16.dp))
-                        }
-
-                        // Readiness & AI Recommendations (History & Readiness)
-                        if (insightsCategoryFilter == "All" || insightsCategoryFilter == "History & Readiness") {
-                            AIRecommendationsCard(
-                                sessions = sessions,
-                                routines = routines
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                        }
-
-                        // Progressive Overload Highlight Card (Load & Volume)
-                        if (insightsCategoryFilter == "All" || insightsCategoryFilter == "Load & Volume") {
-                            ProgressiveOverloadHighlightCard(
-                                overloadList = overloadList,
-                                onStartWorkout = {
-                                    if (routines.isNotEmpty()) {
-                                        onSelectRoutine(routines.first())
-                                    }
-                                    onNavigateToLogger()
-                                }
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                        }
-
-                        if (viewModel != null && (insightsCategoryFilter == "All" || insightsCategoryFilter == "Load & Volume")) {
-                            WeightProgressionVicoChartCard(
-                                allSessions = sessions,
-                                allLoggedSets = allLoggedSets
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                        }
-
-                        // Calendar History Card (History & Readiness)
-                        if (insightsCategoryFilter == "All" || insightsCategoryFilter == "History & Readiness") {
-                            WorkoutCalendarSummaryCard(
-                                sessions = sessions,
-                                routines = routines,
-                                onStartWorkout = { routine ->
-                                    if (routine != null) {
-                                        onSelectRoutine(routine)
-                                    } else if (routines.isNotEmpty()) {
-                                        onSelectRoutine(routines.first())
-                                    }
-                                    onNavigateToLogger()
-                                }
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                        }
-
-                        if (viewModel != null && (insightsCategoryFilter == "All" || insightsCategoryFilter == "History & Readiness")) {
-                            LocalProgressPhotosMilestoneCard(
-                                viewModel = viewModel,
-                                onNavigateToPhotos = { onNavigateToProgress?.invoke() }
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Science Guide Card
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { onNavigateToGuide() }
-                .testTag("science_guide_card"),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer
-            )
-        ) {
-            Row(
-                modifier = Modifier.padding(18.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.tertiary),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.HealthAndSafety,
-                        contentDescription = "Health Science",
-                        tint = MaterialTheme.colorScheme.onTertiary,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(16.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Bone Density & Longevity Science",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer
-                    )
-                    Text(
-                        text = "What research says about strength training and bone health.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f)
-                    )
-                }
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = "View Guide",
-                    tint = MaterialTheme.colorScheme.onTertiaryContainer
                 )
             }
         }
@@ -2405,4 +2056,11 @@ private fun ClinicalInsightPill(
             )
         }
     }
+}
+
+/** 950 -> "950", 12_400 -> "12.4k", 0 -> "0". The old "${v / 1000}k" showed "0k" for anything under 1,000. */
+internal fun formatPounds(value: Int): String = when {
+    value < 1000 -> "%,d".format(value)
+    value < 100_000 -> "%.1fk".format(value / 1000f).replace(".0k", "k")
+    else -> "${value / 1000}k"
 }

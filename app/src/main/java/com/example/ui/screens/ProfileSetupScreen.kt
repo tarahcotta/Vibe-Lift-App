@@ -47,6 +47,7 @@ fun ProfileSetupScreen(
     onOpenAuthDialog: () -> Unit,
     onNavigateBack: () -> Unit,
     onNavigateToAssessment: () -> Unit = {},
+    onReplayWelcome: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val currentUser by viewModel.currentUser.collectAsState()
@@ -217,13 +218,13 @@ fun ProfileSetupScreen(
                     }
                     Column {
                         Text(
-                            text = "Health & Joint History",
+                            text = "Training preferences",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Protect sensitive joints (knees, spine, shoulders)",
+                            text = "Joints, equipment, schedule and theme",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -236,12 +237,19 @@ fun ProfileSetupScreen(
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     modifier = Modifier.testTag("open_assessment_button")
                 ) {
-                    Text("Review", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Text("Open", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        TextButton(
+            onClick = onReplayWelcome,
+            modifier = Modifier.testTag("replay_welcome_button")
+        ) {
+            Text("Replay the welcome tour")
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
 
         // Firebase Auth Account Card
         Card(

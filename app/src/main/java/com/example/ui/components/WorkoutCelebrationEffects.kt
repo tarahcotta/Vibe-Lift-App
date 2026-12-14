@@ -607,7 +607,7 @@ fun PersonalRecordCelebrationDialog(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Text(
-                        text = "Bone remodeling and mechanotransduction stimulated! Exceptional strength progression.",
+                        text = "Workout saved. Nice work.",
                         style = MaterialTheme.typography.bodySmall,
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

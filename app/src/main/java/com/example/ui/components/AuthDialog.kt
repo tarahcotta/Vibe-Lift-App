@@ -149,7 +149,7 @@ fun AuthSyncCard(
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                     Text(
-                                        text = "Syncing workouts...",
+                                        text = "Backing up…",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary
                                     )
@@ -162,14 +162,14 @@ fun AuthSyncCard(
                                         tint = MaterialTheme.colorScheme.primary
                                     )
                                     Text(
-                                        text = "Cloud Backup Synced",
+                                        text = "Backed up",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                 }
                                 is SyncStatus.Error -> {
                                     Text(
-                                        text = "Offline Mode (Local Storage Active)",
+                                        text = "Offline. Saved on this phone.",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -182,7 +182,7 @@ fun AuthSyncCard(
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     Text(
-                                        text = "Cloud Backup Active",
+                                        text = "Backed up",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -191,13 +191,13 @@ fun AuthSyncCard(
                         }
                     } else {
                         Text(
-                            text = "On-Device Storage Active",
+                            text = "Saved on this phone only",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = if (isConfigured) "Tap to sign in & sync" else "Local Room DB • Tap for cloud setup",
+                            text = if (isConfigured) "Sign in so you don't lose your workouts if you change phones" else "Backup isn't set up in this build",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )

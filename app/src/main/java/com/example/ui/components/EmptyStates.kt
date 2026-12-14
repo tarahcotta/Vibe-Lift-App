@@ -337,7 +337,7 @@ fun FirstWorkoutOnboardingCard(
                 }
 
                 Text(
-                    text = "3-Step Protocol",
+                    text = "How it works",
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -347,44 +347,40 @@ fun FirstWorkoutOnboardingCard(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Log Your First Resistance Session",
+                text = "Log your first workout",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             Text(
-                text = "Begin osteogenic bone remodeling and postural strength with your prescribed foundation routine.",
+                text = "Your progress charts fill in after your first workout.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Canvas Vector Art
-            WorkoutCanvasIllustration(modifier = Modifier.fillMaxWidth())
-
-            Spacer(modifier = Modifier.height(12.dp))
 
             // 3-Step Walkthrough Chips
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OnboardingStepRow(
                     stepNumber = "1",
                     icon = Icons.Default.FitnessCenter,
-                    title = "Choose Prescribed Routine",
-                    description = "Axial loading exercises carefully calibrated for spinal & hip density."
+                    title = "Start today's workout",
+                    description = "It's already picked from your plan."
                 )
                 OnboardingStepRow(
                     stepNumber = "2",
                     icon = Icons.Default.Speed,
-                    title = "Target RPE 7–8 (2–3 RIR)",
-                    description = "Stimulate bone mechanotransduction without excessive neuromuscular fatigue."
+                    title = "Stop with 2–3 reps left in the tank",
+                    description = "Each set should feel hard but not all-out. That's effort 7–8 out of 10."
                 )
                 OnboardingStepRow(
                     stepNumber = "3",
                     icon = Icons.Default.CheckCircle,
-                    title = "Complete & Calculate Stimulus",
-                    description = "Watch your Bone Density Score, lifetime volume, and PRs track automatically."
+                    title = "Tick off each set",
+                    description = "Your weights, totals and personal bests are saved as you go."
                 )
             }
 
