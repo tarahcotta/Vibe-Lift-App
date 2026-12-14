@@ -1,0 +1,52 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile containing strength preferences and target settings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "Local ID of profile" },
+        "age": { "type": "number", "description": "User age" },
+        "strengthLevel": { "type": "string", "description": "Strength level" },
+        "availableEquipment": { "type": "string", "description": "Available equipment" },
+        "scheduleDaysPerWeek": { "type": "number", "description": "Schedule days per week" },
+        "jointHistory": { "type": "string", "description": "Joint history details" },
+        "fitnessGoals": { "type": "string", "description": "Fitness goals" },
+        "focusAreas": { "type": "string", "description": "Focus areas" },
+        "targetRpeRange": { "type": "string", "description": "Target RPE range" },
+        "updatedAt": { "type": "number", "description": "Timestamp when profile was updated" }
+      },
+      "required": ["age", "strengthLevel", "updatedAt"]
+    },
+    "WorkoutSession": {
+      "title": "WorkoutSession",
+      "description": "Logged workout session containing completed sets and metrics",
+      "type": "object",
+      "properties": {
+        "id": { "type": "number", "description": "Session ID" },
+        "routineDayTitle": { "type": "string", "description": "Title of routine" },
+        "dateTimestamp": { "type": "number", "description": "Workout timestamp" },
+        "totalVolumeLbs": { "type": "number", "description": "Total volume in pounds" },
+        "totalSetsCompleted": { "type": "number", "description": "Total completed sets" },
+        "overallFeel": { "type": "string", "description": "Overall workout feeling" },
+        "notes": { "type": "string", "description": "Workout notes" },
+        "durationSeconds": { "type": "number", "description": "Workout duration in seconds" },
+        "sets": {
+          "type": "array",
+          "description": "List of sets completed in the session"
+        }
+      },
+      "required": ["routineDayTitle", "dateTimestamp", "totalSetsCompleted"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{profileId}": {
+      "schema": "UserProfile",
+      "description": "User profile data scoped to the authenticated user"
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": "WorkoutSession",
+      "description": "User workout sessions scoped to the authenticated user"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+<resources>
+    <string name="app_name">Women\'s Strength</string>
+
+    <!-- Navigation & Core Screens -->
+    <string name="nav_home">Home</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_routines">Workouts</string>
+    <string name="nav_exercises">Exercises</string>
+    <string name="nav_analytics">Progress</string>
+    <string name="nav_plate_calculator">Barbell Plates</string>
+    <string name="nav_longevity_guide">Strength Guide</string>
+
+    <!-- Workout & Set Terminology -->
+    <!-- LOCATION: Exercise set logging -->
+    <string name="set_count">Set %1$d</string>
+    <string name="completed_sets_format">%1$d of %2$d sets done</string>
+    <string name="weight_lbs_format">%1$s lbs</string>
+    <string name="reps_count_format">%1$d reps</string>
+
+    <!-- Clinical & Performance Disambiguation -->
+    <!-- LOCATION: Rating of Perceived Exertion (1-10) -->
+    <string name="rpe_label">Effort %1$s/10</string>
+    <string name="rpe_full_name">How hard did this set feel?</string>
+
+    <!-- LOCATION: Personal Record notification -->
+    <string name="pr_notification_title">🎉 New Personal Record!</string>
+    <string name="pr_notification_body">%1$s: %2$s lbs (You beat your previous best of %3$s lbs!)</string>
+
+    <!-- LOCATION: Bone Mineral Density & T-Score -->
+    <string name="bmd_t_score_format">Bone Score (T-Score): %1$.1f</string>
+    <string name="osteogenic_load_score">Bone-Building Score: %1$d pts</string>
+
+    <!-- Actions & Buttons -->
+    <string name="action_start_routine">Start Today\'s Workout</string>
+    <string name="action_resume_session">Resume Workout</string>
+    <string name="action_finish_workout">Complete Workout</string>
+    <string name="action_cancel">Not now</string>
+    <string name="action_save">Save Changes</string>
+    <string name="action_calculate">Show Plate Layout</string>
+    <string name="action_substitute">Swap Exercise</string>
+
+    <!-- Plurals -->
+    <plurals name="workout_weeks_count">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <plurals name="workout_reps_count">
+        <item quantity="one">%1$d rep</item>
+        <item quantity="other">%1$d reps</item>
+    </plurals>
+    <plurals name="workout_sets_count">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+    <plurals name="workout_frequency_per_week">
+        <item quantity="one">%1$d time / week</item>
+        <item quantity="other">%1$d times / week</item>
+    </plurals>
+    <!-- Tools Screen -->
+    <string name="title_utility_tools">Utility Tools</string>
+    <string name="title_plate_calc">Plate Calculator</string>
+    <string name="desc_plate_calc">Quickly calculate barbell plate requirements.</string>
+    <string name="title_bone_guide">Bone Science Guide</string>
+    <string name="desc_bone_guide">Learn the science behind your longevity.</string>
+    <string name="title_progress_photos">Progress Photos</string>
+    <string name="desc_progress_photos">Track your physical transformation.</string>
+</resources>
+
