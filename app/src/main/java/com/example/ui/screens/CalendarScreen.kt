@@ -63,7 +63,7 @@ private fun CalendarLegend() {
         LegendItem("Workout done") {
             androidx.compose.foundation.layout.Box(
                 Modifier.size(14.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(4.dp))
-                    .background(com.example.ui.theme.BoneDensityGold.copy(alpha = 0.85f))
+                    .background(MaterialTheme.colorScheme.primary)
             )
         }
         LegendItem("Today") {
