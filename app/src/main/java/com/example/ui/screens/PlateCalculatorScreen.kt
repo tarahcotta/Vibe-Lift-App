@@ -580,51 +580,7 @@ fun PlateCalculatorScreen(
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Header Card with Back Navigation
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("plate_calculator_header_card"),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-            ) {
-                Column(modifier = Modifier.padding(18.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        IconButton(
-                            onClick = onNavigateBack,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back to Navigation",
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                        Column {
-                            Text(
-                                text = "Equipment & Plate Calculator",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = "Load calculation for Olympic, home 1\" bars, dumbbells & stacks",
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
+            // Header card removed: it repeated the top-bar title and had a second back arrow.
 
             // Equipment Category Tab Selector
             ScrollableTabRow(
@@ -672,10 +628,11 @@ fun PlateCalculatorScreen(
                     }
                 }
             } else {
-                // Standard Single-Column Stack for Compact Screens
-                TargetWeightInputSection()
-                Spacer(modifier = Modifier.height(16.dp))
+                // Compact screens: the answer (plates per side) first, inputs below,
+                // like a calculator display above its keypad. It used to sit below the fold.
                 CalculationResultsSection()
+                Spacer(modifier = Modifier.height(16.dp))
+                TargetWeightInputSection()
             }
 
             Spacer(modifier = Modifier.height(150.dp))

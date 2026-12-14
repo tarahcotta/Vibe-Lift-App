@@ -46,6 +46,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -93,6 +94,7 @@ fun MuscleWikiVideoPlayer(
     var durationMs by remember { mutableLongStateOf(1L) }
     var playbackSpeed by remember { mutableFloatStateOf(1.0f) }
     var isLoading by remember { mutableStateOf(true) }
+    var loadAttempt by remember { mutableIntStateOf(0) }
     var hasError by remember { mutableStateOf(false) }
 
     var seekRewindFeedback by remember { mutableStateOf(false) }
@@ -193,6 +195,17 @@ fun MuscleWikiVideoPlayer(
             modifier = Modifier.fillMaxSize()
         )
 
+        // A stalled stream used to spin forever. After 15 s, show the error state with a retry.
+        LaunchedEffect(isLoading, loadAttempt, videoUrl) {
+            if (isLoading) {
+                kotlinx.coroutines.delay(15_000)
+                if (isLoading) {
+                    isLoading = false
+                    hasError = true
+                }
+            }
+        }
+
         // Loading indicator
         if (isLoading) {
             Box(
@@ -209,7 +222,7 @@ fun MuscleWikiVideoPlayer(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Buffering MuscleWiki HD Video...",
+                        text = "Loading video…",
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.White.copy(alpha = 0.9f)
                     )
@@ -237,14 +250,14 @@ fun MuscleWikiVideoPlayer(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "MuscleWiki Movement Stream Ready",
+                        text = "Video didn't load",
                         style = MaterialTheme.typography.titleSmall,
                         color = Color.White,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Tap to retry or switch angle view",
+                        text = "Check your connection, or follow the written steps below.",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.7f)
                     )
@@ -255,16 +268,17 @@ fun MuscleWikiVideoPlayer(
                         modifier = Modifier.clickable {
                             hasError = false
                             isLoading = true
+                            loadAttempt++
                             videoViewRef?.setVideoURI(Uri.parse(videoUrl))
                             videoViewRef?.start()
                         }
                     ) {
                         Text(
-                            text = "Reload Feed",
+                            text = "Try again",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
                         )
                     }
                 }

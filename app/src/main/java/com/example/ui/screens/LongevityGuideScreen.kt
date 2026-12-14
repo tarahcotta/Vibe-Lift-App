@@ -88,7 +88,7 @@ fun LongevityGuideScreen(modifier: Modifier = Modifier) {
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
                     Text(
-                        text = "Longevity Science & Coaching Cues",
+                        text = "Why strength training helps",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -106,61 +106,6 @@ fun LongevityGuideScreen(modifier: Modifier = Modifier) {
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Pillar 1: Bone Mineral Density
-        GuidePillarCard(
-            title = "1. Bone Density & Axial Strain",
-            subtitle = "Why light 'pink dumbbells' are insufficient for bone remodeling",
-            icon = Icons.Default.Shield,
-            tag = "Bone Density",
-            content = "Bone remodeling (osteoblast stimulation) requires a mechanical strain threshold above daily activities (~1.5–3x bodyweight load or dynamic impact). Multi-joint axial loading (Squats, RDLs, Overhead Press) compresses long bones and vertebrae, signaling calcium deposition and bone mineral density preservation."
-        )
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Pillar 2: Sarcopenia Prevention
-        GuidePillarCard(
-            title = "2. Sarcopenia Prevention & Muscle Quality",
-            subtitle = "Preserving Type II fast-twitch muscle fibers",
-            icon = Icons.Default.FitnessCenter,
-            tag = "Muscle Mass",
-            content = "Age-related muscle loss (sarcopenia) accelerates in midlife, disproportionately targeting explosive Type II muscle fibers. Training compound movements at RPE 7-8 in 6-8 and 10-12 rep zones preserves motor units, insulin sensitivity, joint alignment, and metabolic capacity."
-        )
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Pillar 3: Fall Prevention & Single-Leg Stability
-        GuidePillarCard(
-            title = "3. Fall Prevention & Balance Capacity",
-            subtitle = "Proprioception, hip stability & foot stiffness",
-            icon = Icons.Default.AccessibilityNew,
-            tag = "Balance",
-            content = "Unilateral strength (Step-ups, Split Squats, Single-leg RDLs) trains pelvic alignment and lateral hip stabilizers (Gluteus Medius). Building foot stiffness and ankle proprioception mitigates fall risk and maintains gait confidence for long-term independence."
-        )
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Pillar 4: Grip Strength & Longevity Biomarker
-        GuidePillarCard(
-            title = "4. Grip Strength & Heavy Carries",
-            subtitle = "Grip strength is linked with healthy ageing in research",
-            icon = Icons.Default.Speed,
-            tag = "Grip & Core",
-            content = "Grip strength serves as a primary clinical proxy for systemic muscle quality and neuromuscular integrity. Heavy carries (Farmer's Walks, Suitcase Holds) build dense forearm grip, scapular stability, and anti-lateral flexion core endurance."
-        )
-
-        Spacer(modifier = Modifier.height(14.dp))
-
-        // Pillar 5: RPE & Joint Safety Protocols
-        GuidePillarCard(
-            title = "5. RPE 7-8 & Joint Discomfort Scaling",
-            subtitle = "How to train hard without triggering joint inflammation",
-            icon = Icons.Default.Psychology,
-            tag = "Joint Safety",
-            content = "RPE (Rate of Perceived Exertion) ensures you leave 2-3 reps in reserve while maintaining sufficient load stimulus. If joint strain occurs (pain >3/10), scale range of motion (e.g. Box Squats), shift to neutral grip, or swap to chest-supported variations during deload weeks."
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
         // Plain English Clinical Glossary Header
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -169,7 +114,7 @@ fun LongevityGuideScreen(modifier: Modifier = Modifier) {
         ) {
             Icon(imageVector = Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
             Text(
-                text = "Plain English Jargon Translator",
+                text = "Words you'll see",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
@@ -200,6 +145,84 @@ fun LongevityGuideScreen(modifier: Modifier = Modifier) {
             category = "Clinical Metric",
             definition = "Your bone density compared to a healthy 30-year-old adult (-1.0 or higher is normal)."
         )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // Pillar 1: Bone Mineral Density
+        GuidePillarCard(
+            title = "1. Bones need real load",
+            subtitle = "Why very light weights don't do much for bone",
+            icon = Icons.Default.Shield,
+            tag = "Bone Density",
+            content = "Bone remodeling (osteoblast stimulation) requires a mechanical strain threshold above daily activities (~1.5–3x bodyweight load or dynamic impact). Multi-joint axial loading (Squats, RDLs, Overhead Press) compresses long bones and vertebrae, signaling calcium deposition and bone mineral density preservation."
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Pillar 2: Sarcopenia Prevention
+        GuidePillarCard(
+            title = "2. Keeping muscle as you age",
+            subtitle = "Why lifting with some speed matters",
+            icon = Icons.Default.FitnessCenter,
+            tag = "Muscle Mass",
+            content = "Age-related muscle loss (sarcopenia) accelerates in midlife, disproportionately targeting explosive Type II muscle fibers. Training compound movements at RPE 7-8 in 6-8 and 10-12 rep zones preserves motor units, insulin sensitivity, joint alignment, and metabolic capacity."
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Pillar 3: Fall Prevention & Single-Leg Stability
+        GuidePillarCard(
+            title = "3. Balance and fall prevention",
+            subtitle = "Single-leg work, hips and feet",
+            icon = Icons.Default.AccessibilityNew,
+            tag = "Balance",
+            content = "Unilateral strength (Step-ups, Split Squats, Single-leg RDLs) trains pelvic alignment and lateral hip stabilizers (Gluteus Medius). Building foot stiffness and ankle proprioception mitigates fall risk and maintains gait confidence for long-term independence."
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Pillar 4: Grip Strength & Longevity Biomarker
+        GuidePillarCard(
+            title = "4. Grip strength and carries",
+            subtitle = "Grip strength is linked with healthy ageing in research",
+            icon = Icons.Default.Speed,
+            tag = "Grip & Core",
+            content = "Grip strength serves as a primary clinical proxy for systemic muscle quality and neuromuscular integrity. Heavy carries (Farmer's Walks, Suitcase Holds) build dense forearm grip, scapular stability, and anti-lateral flexion core endurance."
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // Pillar 5: RPE & Joint Safety Protocols
+        GuidePillarCard(
+            title = "5. How hard to push, and what to do if joints hurt",
+            subtitle = "Train hard without flaring up sore joints",
+            icon = Icons.Default.Psychology,
+            tag = "Joint Safety",
+            content = "RPE (Rate of Perceived Exertion) ensures you leave 2-3 reps in reserve while maintaining sufficient load stimulus. If joint strain occurs (pain >3/10), scale range of motion (e.g. Box Squats), shift to neutral grip, or swap to chest-supported variations during deload weeks."
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // Sources: so claims can be checked. Educational summary, not medical advice.
+        Text(
+            text = "Sources",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
+        )
+        listOf(
+            "Bone density: Watson SL et al. The LIFTMOR randomized controlled trial. J Bone Miner Res. 2018;33(2):211–220.",
+            "Muscle loss: Cruz-Jentoft AJ et al. Sarcopenia: revised European consensus (EWGSOP2). Age Ageing. 2019;48(1):16–31.",
+            "Falls: Sherrington C et al. Exercise for preventing falls in older people living in the community. Cochrane Database Syst Rev. 2019.",
+            "Grip strength: Leong DP et al. Prognostic value of grip strength (PURE study). Lancet. 2015;386:266–273."
+        ).forEach { ref ->
+            Text(
+                text = ref,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
+            )
+        }
 
         Spacer(modifier = Modifier.height(150.dp))
         }
