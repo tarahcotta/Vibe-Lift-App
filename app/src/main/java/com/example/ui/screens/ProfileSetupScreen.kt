@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
+import com.example.ui.components.VitalFilterChip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import com.example.ui.components.CustomFlowRow
@@ -448,7 +449,7 @@ fun ProfileSetupScreen(
                 ) {
                     availableFitnessGoals.forEach { goal ->
                         val isSelected = selectedGoals.value.contains(goal)
-                        FilterChip(
+                        VitalFilterChip(
                             selected = isSelected,
                             onClick = {
                                 val currentSet = selectedGoals.value.toMutableSet()
@@ -511,7 +512,7 @@ fun ProfileSetupScreen(
                 ) {
                     availableRecoveryGoals.forEach { goal ->
                         val isSelected = selectedRecoveryGoals.value.contains(goal)
-                        FilterChip(
+                        VitalFilterChip(
                             selected = isSelected,
                             onClick = {
                                 val currentSet = selectedRecoveryGoals.value.toMutableSet()
@@ -637,7 +638,7 @@ fun ProfileSetupScreen(
                         Text(
                             text = dayLabel,
                             style = MaterialTheme.typography.labelSmall,
-                            fontSize = 11.sp,
+                            fontSize = 12.sp,
                             fontWeight = if (scheduleDays == dayVal) FontWeight.Bold else FontWeight.Normal,
                             color = if (scheduleDays == dayVal) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
                         )

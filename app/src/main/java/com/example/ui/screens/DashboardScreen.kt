@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.widget.Toast
+import com.example.ui.components.VitalFilterChip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -649,7 +650,7 @@ fun DashboardScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             categories.forEach { cat ->
-                                FilterChip(
+                                VitalFilterChip(
                                     selected = insightsCategoryFilter == cat,
                                     onClick = { insightsCategoryFilter = cat },
                                     label = { Text(cat, fontSize = 12.sp, fontWeight = if (insightsCategoryFilter == cat) FontWeight.Bold else FontWeight.Medium) },
@@ -945,7 +946,7 @@ fun StrengthTrainingFrequencyVicoChartCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 listOf("Last 4 Weeks", "Last 6 Weeks", "All Time").forEach { range ->
-                    FilterChip(
+                    VitalFilterChip(
                         selected = (selectedRange == range),
                         onClick = { selectedRange = range },
                         label = { Text(range, fontSize = 12.sp) },
@@ -1313,7 +1314,7 @@ fun BoneDensityTrendsVicoChartCard(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
@@ -1428,7 +1429,7 @@ fun BoneDensityTrendsVicoChartCard(
                             Text(
                                 text = "LATEST SCORE",
                                 style = MaterialTheme.typography.labelSmall,
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.5.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1457,7 +1458,7 @@ fun BoneDensityTrendsVicoChartCard(
                             Text(
                                 text = "BEST SESSION",
                                 style = MaterialTheme.typography.labelSmall,
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.5.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1488,7 +1489,7 @@ fun BoneDensityTrendsVicoChartCard(
                             Text(
                                 text = "TOTAL GAIN",
                                 style = MaterialTheme.typography.labelSmall,
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.5.sp,
                                 color = gainColor
@@ -1517,7 +1518,7 @@ fun BoneDensityTrendsVicoChartCard(
                             Text(
                                 text = "pts",
                                 style = MaterialTheme.typography.labelSmall,
-                                fontSize = 10.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1563,7 +1564,7 @@ fun BoneDensityTrendsVicoChartCard(
                                 Text(
                                     text = "Score per Workout",
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }

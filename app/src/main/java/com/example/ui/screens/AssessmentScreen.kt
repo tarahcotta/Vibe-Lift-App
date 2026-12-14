@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import com.example.ui.components.VitalFilterChip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -164,21 +165,21 @@ fun AssessmentScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                FilterChip(
+                VitalFilterChip(
                     selected = themeMode == ThemeMode.LIGHT,
                     onClick = { onThemeModeChange(ThemeMode.LIGHT) },
                     label = { Text("Light") },
                     leadingIcon = { Icon(Icons.Default.LightMode, contentDescription = "Select light theme", modifier = Modifier.size(16.dp)) },
                     modifier = Modifier.weight(1f).testTag("theme_chip_light")
                 )
-                FilterChip(
+                VitalFilterChip(
                     selected = themeMode == ThemeMode.DARK,
                     onClick = { onThemeModeChange(ThemeMode.DARK) },
                     label = { Text("Dark") },
                     leadingIcon = { Icon(Icons.Default.DarkMode, contentDescription = "Select dark theme", modifier = Modifier.size(16.dp)) },
                     modifier = Modifier.weight(1f).testTag("theme_chip_dark")
                 )
-                FilterChip(
+                VitalFilterChip(
                     selected = themeMode == ThemeMode.SYSTEM,
                     onClick = { onThemeModeChange(ThemeMode.SYSTEM) },
                     label = { Text("System") },
@@ -201,7 +202,7 @@ fun AssessmentScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                FilterChip(
+                VitalFilterChip(
                     selected = weightUnit == "lbs",
                     onClick = { onWeightUnitChange("lbs") },
                     label = { Text("Pounds (lbs)") },
@@ -209,7 +210,7 @@ fun AssessmentScreen(
                     modifier = Modifier.weight(1f).testTag("weight_unit_chip_lbs")
                 )
 
-                FilterChip(
+                VitalFilterChip(
                     selected = weightUnit == "kg",
                     onClick = { onWeightUnitChange("kg") },
                     label = { Text("Kilograms (kg)") },
@@ -286,7 +287,7 @@ fun AssessmentScreen(
                         .testTag("equipment_$eq"),
                     shape = RoundedCornerShape(12.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                        containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                     ),
                     elevation = CardDefaults.cardElevation(defaultElevation = if (isSelected) 2.dp else 0.dp)
                 ) {
@@ -299,14 +300,14 @@ fun AssessmentScreen(
                         Icon(
                             imageVector = Icons.Default.FitnessCenter,
                             contentDescription = null,
-                            tint = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
                             text = eq,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f)
                         )
                         if (isSelected) {
@@ -341,7 +342,7 @@ fun AssessmentScreen(
                         .testTag("schedule_$daysCount"),
                     shape = RoundedCornerShape(12.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = if (isSelected) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+                        containerColor = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
                     )
                 ) {
                     Column(
@@ -354,7 +355,7 @@ fun AssessmentScreen(
                             text = "$daysCount Days",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = when(daysCount) {
@@ -364,7 +365,7 @@ fun AssessmentScreen(
                             },
                             style = MaterialTheme.typography.labelSmall,
                             textAlign = TextAlign.Center,
-                            color = if (isSelected) MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -391,7 +392,7 @@ fun AssessmentScreen(
                     selectedJoints.value.contains(joint)
                 }
 
-                FilterChip(
+                VitalFilterChip(
                     selected = isSelected,
                     onClick = {
                         val current = selectedJoints.value.toMutableSet()
@@ -439,7 +440,7 @@ fun AssessmentScreen(
         ) {
             focusOptions.forEach { focus ->
                 val isSelected = selectedFocus.value.contains(focus)
-                FilterChip(
+                VitalFilterChip(
                     selected = isSelected,
                     onClick = {
                         val current = selectedFocus.value.toMutableSet()

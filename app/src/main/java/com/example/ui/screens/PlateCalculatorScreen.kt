@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import com.example.ui.components.VitalFilterChip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -302,13 +303,13 @@ fun PlateCalculatorScreen(
                 ) {
                     filteredEquipment.forEach { opt ->
                         val isSelected = selectedEquipment == opt
-                        FilterChip(
+                        VitalFilterChip(
                             selected = isSelected,
                             onClick = { selectedEquipment = opt },
                             label = {
                                 Text(
                                     text = opt.name,
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
                                 )
@@ -336,7 +337,7 @@ fun PlateCalculatorScreen(
                 ) {
                     presets.forEach { preset ->
                         val isSelected = targetWeight == preset
-                        FilterChip(
+                        VitalFilterChip(
                             selected = isSelected,
                             onClick = {
                                 targetWeightText = if (preset % 1.0 == 0.0) "${preset.toInt()}" else "$preset"
@@ -412,7 +413,7 @@ fun PlateCalculatorScreen(
                             } else null
 
                             if (suggestion != null) {
-                                FilterChip(
+                                VitalFilterChip(
                                     selected = false,
                                     onClick = { selectedEquipment = suggestion },
                                     label = { Text("Use ${suggestion.name}") },
@@ -421,7 +422,7 @@ fun PlateCalculatorScreen(
                                 )
                             }
                             
-                            FilterChip(
+                            VitalFilterChip(
                                 selected = false,
                                 onClick = { selectedCategory = EquipmentCategory.DUMBBELLS },
                                 label = { Text("Switch to Dumbbells") },
@@ -495,7 +496,7 @@ fun PlateCalculatorScreen(
                                     ) {
                                         Text(
                                             text = if (pc.plateWeight % 1.0 == 0.0) "${pc.plateWeight.toInt()}" else "${pc.plateWeight}",
-                                            fontSize = 10.sp,
+                                            fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = chipTextColor
                                         )
@@ -738,7 +739,7 @@ fun VisualBarbell(
                 Text(
                     text = if (barWeightLbs % 1.0 == 0.0) "${barWeightLbs.toInt()}" else "$barWeightLbs",
                     color = Color.White,
-                    fontSize = 8.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = SpaceGrotesk
                 )

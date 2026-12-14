@@ -380,7 +380,7 @@ fun ExerciseSubstitutionDialog(
                                                 text = alt.spineSafetyRating,
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                fontSize = 10.sp,
+                                                fontSize = 12.sp,
                                                 color = if (alt.isSpineSparing) Color(0xFF00796B) else MaterialTheme.colorScheme.onPrimaryContainer
                                             )
                                         }

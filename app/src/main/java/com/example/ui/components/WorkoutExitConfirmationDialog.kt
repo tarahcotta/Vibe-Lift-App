@@ -147,7 +147,7 @@ fun WorkoutExitConfirmationDialog(
                                 text = "Every completed set provides mechanotransductive bone loading. Saving will record your volume and update PRs.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 lineHeight = 15.sp
                             )
                         }

@@ -176,7 +176,7 @@ fun WeeklySummaryDashboardCard(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 10.sp
+                                fontSize = 12.sp
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
@@ -218,7 +218,7 @@ fun WeeklySummaryDashboardCard(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 10.sp
+                                fontSize = 12.sp
                             )
                         }
                         Spacer(modifier = Modifier.height(8.dp))

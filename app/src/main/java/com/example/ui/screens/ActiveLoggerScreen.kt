@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.app.Activity
+import com.example.ui.components.VitalFilterChip
 import android.content.Intent
 import android.os.CountDownTimer
 import android.speech.RecognizerIntent
@@ -1620,7 +1621,7 @@ fun ActiveLoggerScreen(
 
                     val feelOptions = listOf("Strong & Energized", "Challenging but Good", "Joint Discomfort / Scaled")
                     feelOptions.forEach { feel ->
-                        FilterChip(
+                        VitalFilterChip(
                             selected = overallFeel == feel,
                             onClick = { overallFeel = feel },
                             label = { Text(feel, fontWeight = if (overallFeel == feel) FontWeight.Bold else FontWeight.Normal) },
@@ -1826,7 +1827,7 @@ fun ActiveLoggerScreen(
                                             softWrap = false,
                                             maxLines = 1,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                            fontSize = 10.sp
+                                            fontSize = 12.sp
                                         )
                                     }
                                 }
@@ -2416,7 +2417,7 @@ fun CompactGymStepper(
                     text = label.uppercase(),
                     style = com.example.ui.theme.TelemetryBadgeStyle,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                    fontSize = 9.sp
+                    fontSize = 12.sp
                 )
             }
         }

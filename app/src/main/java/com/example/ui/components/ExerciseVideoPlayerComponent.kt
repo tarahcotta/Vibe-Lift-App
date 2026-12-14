@@ -405,7 +405,7 @@ fun ExerciseVideoPlayerBox(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 // Data Saver Mode Toggle Chip
-                FilterChip(
+                VitalFilterChip(
                     selected = isDataSaverMode,
                     onClick = {
                         isDataSaverMode = !isDataSaverMode
@@ -433,7 +433,7 @@ fun ExerciseVideoPlayerBox(
 
                 videoDetails.availableAngles.forEachIndexed { idx, angleName ->
                     val isSelected = selectedAngleIndex == idx
-                    FilterChip(
+                    VitalFilterChip(
                         selected = isSelected,
                         onClick = {
                             selectedAngleIndex = idx
@@ -563,7 +563,7 @@ fun ExerciseVideoPlayerBox(
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = MaterialTheme.colorScheme.primary,
-                                    fontSize = 10.sp
+                                    fontSize = 12.sp
                                 )
                                 Text(
                                     text = currentPhase.phaseTitle,
@@ -632,7 +632,7 @@ fun ExerciseVideoPlayerBox(
                                     text = "${videoDetails.timestamps.size} Steps",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
                                 )
                             }
@@ -683,7 +683,7 @@ fun ExerciseVideoPlayerBox(
                                                 style = MaterialTheme.typography.labelSmall,
                                                 fontWeight = FontWeight.Bold,
                                                 color = if (isActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                fontSize = 10.sp,
+                                                fontSize = 12.sp,
                                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                             )
                                         }
@@ -769,7 +769,7 @@ fun ExerciseVideoPlayerBox(
                                     text = "${videoDetails.jointSafetyCheckpoints.size} Cues",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
                                 )
                             }
@@ -861,7 +861,7 @@ fun ExerciseVideoPlayerBox(
                                     text = "${videoDetails.commonMistakesToAvoid.size} Warnings",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onErrorContainer,
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
                                 )
                             }
@@ -957,7 +957,7 @@ fun ExerciseVideoPlayerBox(
                                     text = if (allChecked) "Ready ($checkedCount/${videoDetails.readinessChecklistItems.size})" else "$checkedCount/${videoDetails.readinessChecklistItems.size} Checked",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (allChecked) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
-                                    fontSize = 10.sp,
+                                    fontSize = 12.sp,
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
                             }
