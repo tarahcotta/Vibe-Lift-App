@@ -43,7 +43,7 @@ Built with Kotlin and Jetpack Compose. The project started as an export from Goo
 - Research guide: educational summary of strength-training and bone-health research.
 
 **Account**
-- Optional Google sign-in with Firebase Authentication.
+- Optional sign-in with Firebase Authentication (email/password, or Google).
 - Profile and workout history synced to Cloud Firestore; the app also works offline from a local Room database.
 
 ---
@@ -129,10 +129,17 @@ The app tries two sources, in order:
    export GOOGLE_WEB_CLIENT_ID=...   # OAuth web client ID, used for Google sign-in
    ```
 
-In the Firebase console, also:
-- Enable **Authentication → Google** as a sign-in provider.
-- Create a **Cloud Firestore** database and deploy the rules in [`firestore.rules`](firestore.rules). They limit each user to their own `users/{uid}` documents.
-- If you enforce **App Check**, register the Play Integrity provider for release builds.
+The Firebase project is **old-bones** (see `.firebaserc`). `firebase.json` turns on email/password sign-in and points at the Firestore rules, so with the [Firebase CLI](https://firebase.google.com/docs/cli) signed in you can fetch the config and deploy both:
+
+```bash
+npx -y firebase-tools@latest apps:list ANDROID --project old-bones
+npx -y firebase-tools@latest apps:sdkconfig ANDROID <APP_ID> --project old-bones > app/google-services.json
+npx -y firebase-tools@latest deploy --only auth,firestore:rules --project old-bones
+```
+
+The app uses the **(default)** Cloud Firestore database. The rules in [`firestore.rules`](firestore.rules) limit each user to their own `users/{uid}` documents and check the shape of every write.
+
+For Google sign-in as well, enable **Authentication → Google** in the console and add your SHA-1 fingerprints to the Android app. If you enforce **App Check**, register the Play Integrity provider for release builds.
 
 The data model is described in [`firebase-blueprint.json`](firebase-blueprint.json).
 

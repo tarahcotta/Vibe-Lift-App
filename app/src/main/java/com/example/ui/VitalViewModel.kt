@@ -257,6 +257,31 @@ class VitalViewModel(application: Application) : AndroidViewModel(application) {
         signInWithGoogle(null, webClientId)
     }
 
+    fun signInWithEmail(email: String, password: String) {
+        viewModelScope.launch {
+            val user = authManager.signInWithEmail(email, password)
+            if (user != null) {
+                repository.restoreUserDataFromCloud(user.uid)
+            }
+        }
+    }
+
+    /** A new account has nothing in the cloud yet, so back up what is already on this device. */
+    fun createAccountWithEmail(email: String, password: String) {
+        viewModelScope.launch {
+            val user = authManager.createAccountWithEmail(email, password)
+            if (user != null) {
+                repository.backupAllLocalDataToCloud(user.uid)
+            }
+        }
+    }
+
+    fun sendPasswordReset(email: String, onSent: () -> Unit) {
+        viewModelScope.launch {
+            if (authManager.sendPasswordReset(email)) onSent()
+        }
+    }
+
     fun signOut() {
         authManager.signOut()
     }
