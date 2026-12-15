@@ -1,15 +1,150 @@
 rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (from FirestoreSyncManager.kt)
+// ===============================================================
+//
+// Every document lives under the signed-in user's own uid. Nobody can read or
+// write another user's data, and nothing outside /users/{uid} is reachable.
+//
+// Document: users/{userId}/profile/main
+// Fields:
+//   - id: int (required) - local Room id
+//   - age: int (required, 0-150)
+//   - strengthLevel: string (required, 1-50)
+//   - availableEquipment: string (required, 0-200)
+//   - scheduleDaysPerWeek: int (required, 1-7)
+//   - jointHistory: string (required, 0-1000)
+//   - fitnessGoals: string (required, 0-1000)
+//   - focusAreas: string (required, 0-1000)
+//   - targetRpeRange: string (required, 0-20)
+//   - updatedAt: int (required) - epoch millis
+//
+// Collection: users/{userId}/sessions
+// Document ID: local session id, or the session's epoch-millis timestamp
+// Fields:
+//   - id: int (required)
+//   - routineDayTitle: string (required, 1-200)
+//   - dateTimestamp: int (required) - epoch millis
+//   - totalVolumeLbs: number (required, >= 0)
+//   - totalSetsCompleted: int (required, >= 0)
+//   - overallFeel: string (required, 0-100)
+//   - notes: string (required, 0-5000)
+//   - durationSeconds: int (required, >= 0)
+//   - sets: list of maps (required, at most 300 items). Each map holds id,
+//     sessionId, exerciseName, setNumber, weightLbs, repsCompleted, rpeActual,
+//     jointFeel. Rules cannot loop over a list, so items are only checked on
+//     the first entry; the size cap bounds the rest.
+//
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------
+    // Helper Functions
+    // ---------------------------------------------------------------
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isStringWithin(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    function isIntWithin(value, min, max) {
+      return value is int && value >= min && value <= max;
+    }
+
+    function isNonNegativeNumber(value) {
+      return value is number && value >= 0;
+    }
+
+    // ---------------------------------------------------------------
+    // Domain Validators (used on both create and update)
+    // ---------------------------------------------------------------
+
+    function isValidProfile(data) {
+      let fields = ['id', 'age', 'strengthLevel', 'availableEquipment',
+                    'scheduleDaysPerWeek', 'jointHistory', 'fitnessGoals',
+                    'focusAreas', 'targetRpeRange', 'updatedAt'];
+      return hasOnlyAllowedFields(fields) &&
+             hasRequiredFields(fields) &&
+             data.id is int &&
+             isIntWithin(data.age, 0, 150) &&
+             isStringWithin(data.strengthLevel, 1, 50) &&
+             isStringWithin(data.availableEquipment, 0, 200) &&
+             isIntWithin(data.scheduleDaysPerWeek, 1, 7) &&
+             isStringWithin(data.jointHistory, 0, 1000) &&
+             isStringWithin(data.fitnessGoals, 0, 1000) &&
+             isStringWithin(data.focusAreas, 0, 1000) &&
+             isStringWithin(data.targetRpeRange, 0, 20) &&
+             data.updatedAt is int;
+    }
+
+    function isValidSet(item) {
+      return item is map &&
+             item.keys().hasOnly(['id', 'sessionId', 'exerciseName', 'setNumber',
+                                 'weightLbs', 'repsCompleted', 'rpeActual', 'jointFeel']) &&
+             isStringWithin(item.exerciseName, 1, 200) &&
+             item.setNumber is int &&
+             isNonNegativeNumber(item.weightLbs) &&
+             isIntWithin(item.repsCompleted, 0, 1000) &&
+             isIntWithin(item.rpeActual, 0, 10) &&
+             isStringWithin(item.jointFeel, 0, 100);
+    }
+
+    function isValidSession(data) {
+      let fields = ['id', 'routineDayTitle', 'dateTimestamp', 'totalVolumeLbs',
+                    'totalSetsCompleted', 'overallFeel', 'notes',
+                    'durationSeconds', 'sets'];
+      return hasOnlyAllowedFields(fields) &&
+             hasRequiredFields(fields) &&
+             data.id is int &&
+             isStringWithin(data.routineDayTitle, 1, 200) &&
+             data.dateTimestamp is int &&
+             isNonNegativeNumber(data.totalVolumeLbs) &&
+             isIntWithin(data.totalSetsCompleted, 0, 10000) &&
+             isStringWithin(data.overallFeel, 0, 100) &&
+             isStringWithin(data.notes, 0, 5000) &&
+             isIntWithin(data.durationSeconds, 0, 604800) &&
+             data.sets is list &&
+             data.sets.size() <= 300 &&
+             (data.sets.size() == 0 || isValidSet(data.sets[0]));
+    }
+
+    // ---------------------------------------------------------------
+    // Rules
+    // ---------------------------------------------------------------
+
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      // The app never writes the parent document, only its subcollections.
+      allow read: if isOwner(userId);
 
       match /profile/{profileId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) &&
+                                 profileId == 'main' &&
+                                 isValidProfile(request.resource.data);
       }
 
       match /sessions/{sessionId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) &&
+                                 isValidSession(request.resource.data);
       }
     }
   }

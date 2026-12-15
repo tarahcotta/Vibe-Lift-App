@@ -2,6 +2,8 @@ package com.example.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.foundation.background
@@ -314,6 +316,11 @@ fun AuthDialog(
     var copied by remember { mutableStateOf(false) }
 
     var localError by remember { mutableStateOf<String?>(null) }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
+    var isCreatingAccount by remember { mutableStateOf(false) }
+    var resetNotice by remember { mutableStateOf<String?>(null) }
 
     val displayError = localError ?: authError
 
@@ -442,7 +449,7 @@ fun AuthDialog(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = "2. Under Authentication > Sign-in method, ensure Google Sign-In is enabled.",
+                                text = "2. Under Authentication > Sign-in method, enable Email/Password (and Google, for Google sign-in).",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -667,14 +674,60 @@ fun AuthDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    text = "Sign in with Google to securely sync your workout routines, strength logs, and longevity metrics across devices.",
+                    text = if (isCreatingAccount)
+                        "Create an account to back up your workout routines, strength logs, and longevity metrics and sync them across devices."
+                    else
+                        "Sign in to back up your workout routines, strength logs, and longevity metrics and sync them across devices.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = { email = it; localError = null; resetNotice = null; viewModel.clearAuthError() },
+                    label = { Text("Email") },
+                    leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("auth_email_input")
+                )
+
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it; localError = null; viewModel.clearAuthError() },
+                    label = { Text("Password") },
+                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
+                    trailingIcon = {
+                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                            Icon(
+                                imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                contentDescription = if (passwordVisible) "Hide password" else "Show password"
+                            )
+                        }
+                    },
+                    supportingText = if (isCreatingAccount) { { Text("At least 6 characters") } } else null,
+                    singleLine = true,
+                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("auth_password_input")
+                )
+
+                if (!resetNotice.isNullOrBlank()) {
+                    Text(
+                        text = resetNotice ?: "",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
 
                 if (!displayError.isNullOrBlank()) {
                     Surface(
@@ -701,6 +754,93 @@ fun AuthDialog(
                             }
                         }
                     }
+                }
+
+                Button(
+                    onClick = {
+                        viewModel.clearAuthError()
+                        resetNotice = null
+                        localError = when {
+                            !email.contains('@') || email.trim().length < 3 -> "Enter a valid email address."
+                            password.isEmpty() -> "Enter your password."
+                            isCreatingAccount && password.length < 6 -> "Choose a password with at least 6 characters."
+                            else -> null
+                        }
+                        if (localError == null) {
+                            if (isCreatingAccount) viewModel.createAccountWithEmail(email, password)
+                            else viewModel.signInWithEmail(email, password)
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("email_auth_submit_button"),
+                    shape = RoundedCornerShape(10.dp),
+                    enabled = !isLoading
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(
+                            text = if (isCreatingAccount) "Create account" else "Sign in",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(
+                        onClick = {
+                            isCreatingAccount = !isCreatingAccount
+                            localError = null
+                            resetNotice = null
+                            viewModel.clearAuthError()
+                        },
+                        modifier = Modifier.testTag("auth_mode_toggle")
+                    ) {
+                        Text(if (isCreatingAccount) "I have an account" else "Create an account")
+                    }
+                    if (!isCreatingAccount) {
+                        TextButton(
+                            onClick = {
+                                viewModel.clearAuthError()
+                                if (!email.contains('@')) {
+                                    localError = "Enter your email above, then tap Forgot password."
+                                } else {
+                                    localError = null
+                                    val sentTo = email.trim()
+                                    viewModel.sendPasswordReset(sentTo) {
+                                        resetNotice = "If $sentTo has an account, a reset link is on its way."
+                                    }
+                                }
+                            },
+                            enabled = !isLoading
+                        ) {
+                            Text("Forgot password?")
+                        }
+                    }
+                }
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    HorizontalDivider(modifier = Modifier.weight(1f))
+                    Text(
+                        text = "or",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    HorizontalDivider(modifier = Modifier.weight(1f))
                 }
 
                 // Google Sign In Button

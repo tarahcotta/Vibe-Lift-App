@@ -11,7 +11,14 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseOptions
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.AuthResult
+import com.google.firebase.auth.FirebaseAuthException
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
+import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
@@ -251,6 +258,69 @@ class FirebaseAuthManager(private val context: Context) {
 
     suspend fun signInWithGoogle(webClientId: String): FirebaseUser? {
         return signInWithGoogle(null, webClientId)
+    }
+
+    suspend fun signInWithEmail(email: String, password: String): FirebaseUser? =
+        runEmailAuth { auth -> auth.signInWithEmailAndPassword(email.trim(), password).await() }
+
+    suspend fun createAccountWithEmail(email: String, password: String): FirebaseUser? =
+        runEmailAuth { auth -> auth.createUserWithEmailAndPassword(email.trim(), password).await() }
+
+    /** Returns true when Firebase accepted the request. Firebase does not reveal whether the address has an account. */
+    suspend fun sendPasswordReset(email: String): Boolean {
+        val auth = requireAuth() ?: return false
+        _isLoading.value = true
+        _authError.value = null
+        return try {
+            auth.sendPasswordResetEmail(email.trim()).await()
+            true
+        } catch (e: Exception) {
+            Log.w("FirebaseAuthManager", "Password reset failed: ${e.message}")
+            _authError.value = emailAuthErrorMessage(e, action = "Password reset")
+            false
+        } finally {
+            _isLoading.value = false
+        }
+    }
+
+    private fun requireAuth(): FirebaseAuth? {
+        if (!initializeAuth() || authInstance == null) {
+            _authError.value = "Firebase Auth is not set up. Please add google-services.json or Firebase credentials."
+            return null
+        }
+        return authInstance
+    }
+
+    private suspend fun runEmailAuth(block: suspend (FirebaseAuth) -> AuthResult): FirebaseUser? {
+        val auth = requireAuth() ?: return null
+        _isLoading.value = true
+        _authError.value = null
+        return try {
+            val user = block(auth).user
+            _currentUser.value = user
+            user
+        } catch (e: Exception) {
+            Log.w("FirebaseAuthManager", "Email auth failed: ${e.message}")
+            _authError.value = emailAuthErrorMessage(e)
+            null
+        } finally {
+            _isLoading.value = false
+        }
+    }
+
+    private fun emailAuthErrorMessage(e: Exception, action: String = "Sign-in"): String = when (e) {
+        is FirebaseAuthWeakPasswordException -> "Choose a password with at least 6 characters."
+        is FirebaseAuthUserCollisionException -> "An account already exists for this email. Sign in instead."
+        is FirebaseAuthInvalidUserException,
+        is FirebaseAuthInvalidCredentialsException ->
+            if (e.errorCode == "ERROR_INVALID_EMAIL") "Enter a valid email address."
+            else "That email and password don't match. Check them and try again."
+        is FirebaseTooManyRequestsException -> "Too many attempts. Wait a few minutes and try again."
+        is FirebaseNetworkException -> "No connection. Check your internet and try again."
+        is FirebaseAuthException ->
+            if (e.errorCode == "ERROR_OPERATION_NOT_ALLOWED") "Email sign-in isn't turned on for this app yet."
+            else "$action failed (${e.errorCode})."
+        else -> "$action failed: ${e.localizedMessage ?: "unknown error"}"
     }
 
     fun signOut() {

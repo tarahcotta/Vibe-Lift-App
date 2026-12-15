@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <resources>
-    <string name="firestore_database_id" translatable="false">ai-studio-android-remixlif-38e7b5f3-4ca5-4809-a44d-d4cfae69a5b2</string>
+    <string name="firestore_database_id" translatable="false">(default)</string>
 </resources>
