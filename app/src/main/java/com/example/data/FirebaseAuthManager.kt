@@ -152,13 +152,9 @@ class FirebaseAuthManager(private val context: Context) {
             }
         } catch (_: Throwable) {}
 
-        // 3. Fallback to resource from generated R class
-        return try {
-            val resId = com.example.R.string.default_web_client_id
-            context.getString(resId)
-        } catch (_: Throwable) {
-            ""
-        }
+        // default_web_client_id only exists once Google sign-in is enabled in Firebase,
+        // so it is looked up by name above rather than referenced through R.
+        return ""
     }
 
     suspend fun signInWithGoogle(callerContext: Context? = null, webClientId: String? = null): FirebaseUser? {
